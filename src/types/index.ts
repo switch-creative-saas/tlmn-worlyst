@@ -314,4 +314,5 @@ export interface RequestDeskItem {
 }
 
 export * from './recruitment';
+export * from './performance';
 
