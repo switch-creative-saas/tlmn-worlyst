@@ -32,7 +32,6 @@ import {
   Image as ImageIcon,
   File,
 } from 'lucide-react';
-import { useBrandingStore } from '@/stores/useBrandingStore';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { ModulePage } from '@/components/layout/ModulePage';
 import { toast } from 'sonner';

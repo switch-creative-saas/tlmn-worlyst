@@ -21,7 +21,6 @@ import {
   type WorkflowStatus,
 } from '@/stores/useWorkflowStore';
 import { cn } from '@/lib/utils';
-import { toast } from 'sonner';
 
 const TLMN_PURPLE = '#82154F';
 

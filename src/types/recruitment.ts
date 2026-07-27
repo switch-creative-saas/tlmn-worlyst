@@ -26,7 +26,7 @@ export type CandidateStage =
   | 'Rejected'
   | 'Talent Pool';
 
-export type InterviewType = 'Physical' | 'Google Meet' | 'Microsoft Teams' | 'Zoom' | 'Telephone';
+export type InterviewType = 'Physical' | 'Google Meet' | 'Microsoft Teams' | 'Zoom' | 'Telephone' | 'Custom';
 
 export type InterviewStatus = 'Scheduled' | 'Completed' | 'Cancelled' | 'Rescheduled' | 'No Show' | 'Needs Feedback';
 

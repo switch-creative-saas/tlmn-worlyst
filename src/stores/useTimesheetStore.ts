@@ -8,6 +8,7 @@ import type {
   TimesheetUtilizationRow,
   TimesheetActivityRow,
   ProjectTimesheetSummary,
+  TimesheetPayrollRow,
 } from '@/types';
 import type { DemoUser } from './useAuthStore';
 import { demoUsers, useAuthStore } from './useAuthStore';
@@ -242,10 +243,7 @@ interface TimesheetStoreState {
   getProjectDistribution: (month?: string) => ProjectTimesheetSummary[];
   getTopActivities: (month?: string) => TimesheetActivityRow[];
   getUtilization: (month?: string) => TimesheetUtilizationRow[];
-  getPayrollForMonth: (month: number, year: number) => Array<{
-    employeeId: string; employeeName: string; jobTitle: string;
-    regularHours: number; overtimeHours: number; leaveHours: number; totalHours: number;
-  }>;
+  getPayrollForMonth: (month: number, year: number) => TimesheetPayrollRow[];
   exportPayrollCSV: (month: number, year: number) => string;
   setSelectedTimesheet: (id: string | null) => void;
   updateConfig: (partial: Partial<TimesheetConfigModel>) => void;
@@ -608,15 +606,18 @@ export const useTimesheetStore = create<TimesheetStoreState>()(
           overtimeHours: round2(r.overtime),
           leaveHours: round2(r.leave),
           totalHours: round2(r.total),
+          payrollStatus: 'READY',
+          month,
+          year,
         }));
       },
 
       exportPayrollCSV: (month, year) => {
         const rows = get().getPayrollForMonth(month, year);
-        const header = ['Employee ID', 'Employee Name', 'Job Title', 'Regular Hours', 'Overtime Hours', 'Leave Hours', 'Total Hours'];
+        const header = ['Employee ID', 'Employee Name', 'Job Title', 'Regular Hours', 'Overtime Hours', 'Leave Hours', 'Total Hours', 'Payroll Status', 'Month', 'Year'];
         const lines = [header.join(',')];
         for (const r of rows) {
-          lines.push([r.employeeId, `"${r.employeeName.replace(/"/g, '""')}"`, `"${r.jobTitle.replace(/"/g, '""')}"`, r.regularHours, r.overtimeHours, r.leaveHours, r.totalHours].join(','));
+          lines.push([r.employeeId, `"${r.employeeName.replace(/"/g, '""')}"`, `"${r.jobTitle.replace(/"/g, '""')}"`, r.regularHours, r.overtimeHours, r.leaveHours, r.totalHours, r.payrollStatus, r.month, r.year].join(','));
         }
         return lines.join('\n');
       },
