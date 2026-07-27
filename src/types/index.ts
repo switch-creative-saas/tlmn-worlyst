@@ -214,6 +214,19 @@ export interface TimesheetSummary {
   draft: number;
 }
 
+export interface TimesheetPayrollRow {
+  employeeId: string;
+  employeeName: string;
+  jobTitle: string;
+  regularHours: number;
+  overtimeHours: number;
+  leaveHours: number;
+  totalHours: number;
+  payrollStatus: string;
+  month: number;
+  year: number;
+}
+
 export interface NewsItem {
   id: string;
   title: string;
@@ -397,4 +410,3 @@ export interface RequestDeskItem {
 }
 
 export * from './recruitment';
-

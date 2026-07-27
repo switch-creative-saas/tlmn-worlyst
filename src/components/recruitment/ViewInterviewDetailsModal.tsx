@@ -2,9 +2,6 @@ import type { ScheduledInterview } from '@/types/recruitment';
 import { useRecruitmentTheme } from '@/hooks/useRecruitmentTheme';
 import {
   X,
-  Calendar,
-  Clock,
-  MapPin,
   Building,
   Video,
   Users,
@@ -14,8 +11,6 @@ import {
   Award,
   Edit,
   Trash2,
-  Phone,
-  Info,
   Globe,
   FileText,
 } from 'lucide-react';

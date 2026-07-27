@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import type { FullCandidate } from '@/types/recruitment';
 import { useRecruitmentTheme } from '@/hooks/useRecruitmentTheme';
-import { useBrandingStore } from '@/stores/useBrandingStore';
 import { X, FileUp, Send, CheckSquare } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -29,7 +28,6 @@ export function RequestDocumentsModal({
   onRequestDocuments,
 }: RequestDocumentsModalProps) {
   const theme = useRecruitmentTheme();
-  const { settings } = useBrandingStore();
 
   const [selectedDocs, setSelectedDocs] = useState<string[]>([
     'NYSC Discharge Certificate',

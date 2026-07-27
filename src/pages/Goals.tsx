@@ -4,7 +4,7 @@ import { goals } from '@/data/goals';
 import { Search, Filter, Settings, Plus, FileText, Download, Target, Users, Eye } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 
 interface LogframeItem {
@@ -306,5 +306,4 @@ export function Goals() {
     </HrPageShell>
   );
 }
-
 

@@ -69,6 +69,12 @@ export function useRecruitmentTheme() {
         color: settings.primaryColor,
       } as React.CSSProperties,
 
+      /** Soft primary surface */
+      primarySurface: {
+        backgroundColor: settings.primaryColor,
+        opacity: 0.1,
+      } as React.CSSProperties,
+
       /** Secondary badge */
       badgeSecondary: {
         backgroundColor: secondaryAlpha12,

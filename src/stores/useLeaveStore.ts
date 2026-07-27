@@ -142,6 +142,8 @@ interface LeaveStoreState {
 
   broadcastUpdate: () => void;
   subscribe: (callback: () => void) => () => void;
+  addNotifyInternal: (employeeId: string, title: string, message: string) => void;
+  updateBalancesInternal: () => void;
 }
 
 const currentUserId = nigerianEmployees.find(e => e.firstName === 'Aaron' && e.lastName === 'Hamilton')?.id || '9';
@@ -204,7 +206,7 @@ export const useLeaveStore = create<LeaveStoreState>()(
       selectEmployee: (id) => set({ selectedEmployeeId: id }),
 
       assignLeave: (form) => {
-        const { employees, leaveTypes, leaveBalances, workingDays, addNotifyInternal, updateBalancesInternal } = get();
+        const { employees, leaveTypes, workingDays, addNotifyInternal, updateBalancesInternal } = get();
         const emp = employees.find(e => e.id === form.employeeId);
         const lt = leaveTypes.find(l => l.id === form.leaveTypeId);
         if (!emp || !lt) return { success: false, message: 'Employee or Leave Type not found' };

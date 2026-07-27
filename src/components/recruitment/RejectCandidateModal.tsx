@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import type { FullCandidate } from '@/types/recruitment';
-import { useRecruitmentTheme } from '@/hooks/useRecruitmentTheme';
 import { useBrandingStore } from '@/stores/useBrandingStore';
 import { X, AlertTriangle, Send, Mail } from 'lucide-react';
 import { toast } from 'sonner';
@@ -28,7 +27,6 @@ export function RejectCandidateModal({
   onClose,
   onReject,
 }: RejectCandidateModalProps) {
-  const theme = useRecruitmentTheme();
   const { settings } = useBrandingStore();
 
   const [reason, setReason] = useState<string>(REJECTION_REASONS[0]);

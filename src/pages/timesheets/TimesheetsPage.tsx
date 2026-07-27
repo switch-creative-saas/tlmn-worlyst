@@ -15,7 +15,7 @@ import { cn } from '@/lib/utils';
 import type {
   TimesheetStatus, TimesheetConfigModel,
   TimesheetUtilizationRow, TimesheetActivityRow,
-  ProjectTimesheetSummary, TimesheetPayrollRow, TimesheetSummary,
+  ProjectTimesheetSummary, TimesheetPayrollRow,
 } from '@/types';
 import {
   useTimesheetStore, getMondayOf, addDays, fmtDate, fmtRange,

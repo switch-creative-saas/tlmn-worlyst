@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
@@ -8,19 +8,15 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogClose,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Textarea } from '@/components/ui/textarea';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Separator } from '@/components/ui/separator';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { Avatar } from '@/components/ui/avatar';
 import {
   Upload,
   FileText,
@@ -28,20 +24,13 @@ import {
   ChevronRight,
   ChevronLeft,
   ChevronDown,
-  Calendar,
   Users,
   Target,
   Activity,
   CheckCircle2,
-  Clock,
-  AlertCircle,
-  Trash2,
   Plus,
-  Edit3,
   Image as ImageIcon,
   File,
-  MessageSquare,
-  X,
 } from 'lucide-react';
 import { useBrandingStore } from '@/stores/useBrandingStore';
 import { useAuthStore } from '@/stores/useAuthStore';
@@ -235,7 +224,6 @@ const StatusBadge = ({ status }: { status: string }) => {
 };
 
 export function LogframePage() {
-  const appName = useBrandingStore((s) => s.config.branding.appName);
   const { user } = useAuthStore();
   const [logframe, setLogframe] = useState<Logframe | null>(loadLogframeState);
   const [isWizardOpen, setIsWizardOpen] = useState(false);
@@ -331,7 +319,7 @@ export function LogframePage() {
       type: fileName.endsWith('.pdf') ? 'pdf' : fileName.match(/\.(jpg|jpeg|png)$/) ? 'image' : 'document',
       url: '#',
       uploadedAt: new Date().toISOString(),
-      uploadedBy: user?.employeeName || 'User',
+      uploadedBy: user?.name || 'User',
     };
     const updatedActivities = logframe.activities.map(a =>
       a.id === activityId ? { ...a, evidence: [...a.evidence, newEvidence] } : a

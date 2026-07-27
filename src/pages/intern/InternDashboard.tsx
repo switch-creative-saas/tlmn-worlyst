@@ -1,10 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { QRCodeSVG } from 'qrcode.react';
 import {
   BarChart3,
   Calendar,
-  CheckCircle,
   Clock,
   CreditCard,
   Folder,
@@ -12,31 +10,20 @@ import {
   IdCard,
   LogOut,
   QrCode,
-  Send,
-  Upload,
-  User,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Textarea } from '@/components/ui/textarea';
 import { EmployeeVoiceWidget } from '@/components/safeguarding/EmployeeVoiceWidget';
 import { useAuthStore, demoUsers } from '@/stores/useAuthStore';
 import { useAuth } from '@/contexts/AuthContext';
-import { qrPayloadForEmployee, useAttendanceStore } from '@/stores/useAttendanceStore';
 import {
   useWorkflowStore,
-  type WorkflowItem,
   workflowLabels,
   type WorkflowStatus,
-  type WorkflowType,
 } from '@/stores/useWorkflowStore';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 
 const TLMN_PURPLE = '#82154F';
-const TLMN_GREEN = '#247833';
-const TLMN_BLUE = '#00578A';
-const TLMN_RED = '#E1332A';
 
 const navItems = [
   ['dashboard', 'Dashboard', Home],
@@ -60,30 +47,21 @@ const statusStyle: Record<WorkflowStatus, string> = {
   revision_requested: 'bg-[#F59E0B]/15 text-[#92400E]',
 };
 
-const amountInWords = (amount: number) =>
-  amount > 0 ? `${amount.toLocaleString()} naira only` : 'zero naira only';
-
 export function InternDashboard() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { logout } = useAuth();
   const user = useAuthStore((s) => s.user);
-  const notifications = useAuthStore((s) => s.notifications);
-  const addNotification = useAuthStore((s) => s.addNotification);
-  const submitWorkflow = useWorkflowStore((s) => s.submitWorkflow);
   const pendingForRole = useWorkflowStore((s) => s.pendingForRole);
-  const actOnWorkflow = useWorkflowStore((s) => s.actOnWorkflow);
   const items = useWorkflowStore((s) => s.items);
   const requestedSection = searchParams.get('section') as InternSection | null;
   const [section, setSection] = useState<InternSection>(
     requestedSection && navItems.some(([key]) => key === requestedSection) ? requestedSection : 'dashboard'
   );
-  const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
-  const pending = pendingForRole(user.role);
+  pendingForRole(user.role);
   const myItems = items.filter((item) => item.submitterId === user.id);
 
   // Load supervisor from auth store
-  const { assignedInterns } = useAuthStore();
   const supervisor = (() => {
     const staffUsers = JSON.parse(localStorage.getItem('tlmn_hr_admin_staff_users') || '[]');
     // First check staffUsers (HR admin data)
@@ -119,15 +97,8 @@ export function InternDashboard() {
     };
   })();
 
-  const submit = (type: WorkflowType, title: string, summary: string, payload: unknown) => {
-    const item = submitWorkflow({ type, submitter: user, title, summary, payload });
-    addNotification(`${workflowLabels[type]} submitted and routed to Supervisor`);
-    toast.success(`${workflowLabels[type]} submitted`);
-  };
-
   const handleLogout = async () => {
     await logout();
-    setLogoutConfirmOpen(false);
     navigate('/login', { replace: true });
   };
 
@@ -179,7 +150,7 @@ export function InternDashboard() {
                 <div className="truncate text-xs text-gray-500">{user.role}</div>
               </div>
               <button
-                onClick={() => setLogoutConfirmOpen(true)}
+                onClick={handleLogout}
                 className="rounded p-1 hover:bg-gray-100"
               >
                 <LogOut className="h-4 w-4 text-gray-500" />

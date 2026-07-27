@@ -3,14 +3,12 @@ import { useNavigate } from 'react-router-dom';
 import {
   BarChart3,
   Calendar,
-  CheckCircle,
   Clock,
   CreditCard,
   Folder,
   Home,
   IdCard,
   LogOut,
-  User,
   Users,
   Eye,
 } from 'lucide-react';
@@ -22,9 +20,6 @@ import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 
 const TLMN_PURPLE = '#82154F';
-const TLMN_GREEN = '#247833';
-const TLMN_BLUE = '#00578A';
-const TLMN_RED = '#E1332A';
 
 // Mock interfaces for staff/interns
 interface Intern {
@@ -58,7 +53,6 @@ export function MyInternsPage() {
   const { logout } = useAuth();
   const user = useAuthStore((s) => s.user);
   const [section, setSection] = useState<SupervisorSection>('interns');
-  const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
 
   // Load interns from localStorage
   const [interns] = useState<Intern[]>(() => {
@@ -81,7 +75,6 @@ export function MyInternsPage() {
 
   const handleLogout = async () => {
     await logout();
-    setLogoutConfirmOpen(false);
     navigate('/login', { replace: true });
   };
 
@@ -138,7 +131,7 @@ export function MyInternsPage() {
                 <div className="truncate text-xs text-gray-500">{user.role}</div>
               </div>
               <button
-                onClick={() => setLogoutConfirmOpen(true)}
+                onClick={handleLogout}
                 className="rounded p-1 hover:bg-gray-100"
               >
                 <LogOut className="h-4 w-4 text-gray-500" />

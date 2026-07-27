@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import type { ScheduledInterview, CandidateStage } from '@/types/recruitment';
-import { useRecruitmentTheme } from '@/hooks/useRecruitmentTheme';
 import { X, AlertOctagon, Send } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -30,8 +29,6 @@ export function CancelInterviewModal({
   onClose,
   onConfirmCancel,
 }: CancelInterviewModalProps) {
-  const theme = useRecruitmentTheme();
-
   const [reason, setReason] = useState<string>(CANCELLATION_REASONS[0]);
   const [customNotes, setCustomNotes] = useState<string>('');
   const [restoreStage, setRestoreStage] = useState<CandidateStage>('Shortlisted');

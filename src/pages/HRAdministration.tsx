@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { HrPageShell } from '@/components/layout/HrPageShell';
-import { users as seedUsers, locations, jobTitles, payGrades } from '@/data/common';
+import { users as seedUsers, jobTitles, payGrades } from '@/data/common';
 import { useBrandingStore } from '@/stores/useBrandingStore';
 import { LOCAL_AUTH_ACCOUNTS_KEY, type DemoUser, type UserRole } from '@/stores/useAuthStore';
 import { useSafeguardingStore } from '@/stores/useSafeguardingStore';
@@ -117,6 +117,29 @@ interface Announcement {
   createdBy: string;
 }
 
+interface HRConfiguration {
+  leaveTypes: Array<{
+    name: string;
+    days: number;
+    carryOver: boolean;
+    maxCarryOver?: number;
+    requiresMedical: boolean;
+  }>;
+  timesheet: {
+    submissionDeadline: string;
+    approvalRequired: boolean;
+    overtimeTracking: boolean;
+  };
+  notifications: Record<string, boolean>;
+  system: {
+    dateFormat: string;
+    currency: string;
+    timezone: string;
+    financialYearStart: string;
+    ndApprovalThreshold: number;
+  };
+}
+
 interface StaffForm {
   firstName: string;
   lastName: string;
@@ -138,14 +161,6 @@ interface StaffForm {
   internshipType: string;
   departmentUnit: string;
 }
-
-const NIGERIAN_STATES = [
-  'Abia', 'Adamawa', 'Akwa Ibom', 'Anambra', 'Bauchi', 'Bayelsa', 'Benue', 'Borno',
-  'Cross River', 'Delta', 'Ebonyi', 'Edo', 'Ekiti', 'Enugu', 'FCT', 'Gombe',
-  'Imo', 'Jigawa', 'Kaduna', 'Kano', 'Katsina', 'Kebbi', 'Kogi', 'Kwara',
-  'Lagos', 'Nasarawa', 'Niger', 'Ogun', 'Ondo', 'Osun', 'Oyo', 'Plateau',
-  'Rivers', 'Sokoto', 'Taraba', 'Yobe', 'Zamfara'
-];
 
 const DEFAULT_EMPLOYMENT_STATUSES: EmploymentStatus[] = [
   { id: 'es-1', name: 'Full-Time Permanent', description: 'Permanent full-time position' },
@@ -641,7 +656,7 @@ export function HRAdministration() {
     }
     return defaultRoles();
   });
-  const [employmentStatuses, setEmploymentStatuses] = useState<EmploymentStatus[]>(() => {
+  const [employmentStatuses] = useState<EmploymentStatus[]>(() => {
     try {
       const raw = window.localStorage.getItem(STORAGE_EMPLOYMENT_STATUSES);
       if (raw) {
@@ -655,7 +670,7 @@ export function HRAdministration() {
     }
     return DEFAULT_EMPLOYMENT_STATUSES;
   });
-  const [jobCategories, setJobCategories] = useState<JobCategory[]>(() => {
+  const [jobCategories] = useState<JobCategory[]>(() => {
     try {
       const raw = window.localStorage.getItem(STORAGE_JOB_CATEGORIES);
       if (raw) {
@@ -669,7 +684,7 @@ export function HRAdministration() {
     }
     return DEFAULT_JOB_CATEGORIES;
   });
-  const [salaryComponents, setSalaryComponents] = useState<SalaryComponent[]>(() => {
+  const [salaryComponents] = useState<SalaryComponent[]>(() => {
     try {
       const raw = window.localStorage.getItem(STORAGE_SALARY_COMPONENTS);
       if (raw) {
@@ -683,7 +698,7 @@ export function HRAdministration() {
     }
     return DEFAULT_SALARY_COMPONENTS;
   });
-  const [locations, setLocations] = useState<Location[]>(() => {
+  const [locations] = useState<Location[]>(() => {
     try {
       const raw = window.localStorage.getItem(STORAGE_LOCATIONS);
       if (raw) {
@@ -700,7 +715,7 @@ export function HRAdministration() {
       { id: 'loc-2', name: 'Kano Field Office', type: 'Field Office', address: '', city: 'Kano', state: 'Kano', country: 'Nigeria', phone: '+234 802 345 6789' },
     ];
   });
-  const [costCenters, setCostCenters] = useState<CostCenter[]>(() => {
+  const [costCenters] = useState<CostCenter[]>(() => {
     try {
       const raw = window.localStorage.getItem(STORAGE_COST_CENTERS);
       if (raw) {
@@ -728,7 +743,7 @@ export function HRAdministration() {
     }
     return [];
   });
-  const [configuration, setConfiguration] = useState<any>(() => {
+  const [configuration, setConfiguration] = useState<HRConfiguration>(() => {
     try {
       const raw = window.localStorage.getItem(STORAGE_CONFIGURATION);
       if (raw) {
@@ -2208,7 +2223,7 @@ function LegacyJobTab({
   return (
     <div>
       <div className="mb-4 flex items-center gap-1 border-b border-gray-200">
-        {jobSubTabs.map((sub) => (
+        {jobSubTabs.map((sub: string) => (
           <button
             key={sub}
             onClick={() => setJobSubTab(sub)}
@@ -2451,7 +2466,7 @@ function LegacyOrganizationTab({
   return (
     <div>
       <div className="mb-4 flex items-center gap-1 border-b border-gray-200">
-        {orgSubTabs.map((sub) => (
+        {orgSubTabs.map((sub: string) => (
           <button
             key={sub}
             onClick={() => setOrgSubTab(sub)}

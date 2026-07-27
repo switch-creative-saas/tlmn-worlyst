@@ -13,23 +13,18 @@ import {
   Calendar as CalendarIcon,
   Video,
   Building,
-  Phone,
   Paperclip,
   CheckCircle2,
   Send,
   Plus,
   Trash2,
-  Clock,
   Globe,
   Sparkles,
   RefreshCw,
   Search,
   User,
-  MapPin,
   ChevronRight,
   ChevronLeft,
-  AlertCircle,
-  FileText,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
@@ -88,7 +83,7 @@ export function ScheduleInterviewWizardModal({
   );
 
   // Form State
-  const [interviewRound, setInterviewRound] = useState<string>('Panel Interview');
+  const [interviewRound] = useState<string>('Panel Interview');
   const [stageName, setStageName] = useState<CandidateStage>('Panel Interview');
   const [interviewFormat, setInterviewFormat] = useState<'Online' | 'Physical'>('Online');
   const [meetingProvider, setMeetingProvider] = useState<'Google Meet' | 'Microsoft Teams' | 'Zoom'>('Google Meet');
