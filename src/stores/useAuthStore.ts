@@ -15,7 +15,11 @@ export type UserRole =
   | 'Receptionist'
   | 'Communications Officer'
   | 'Admin / Global Admin'
-  | 'Admin';
+  | 'Admin'
+  | 'Driver'
+  | 'Cleaner / Janitor'
+  | 'Intern'
+  | 'Safeguarding Lead';
 
 export interface DemoUser {
   id: string;
@@ -31,6 +35,13 @@ export interface DemoUser {
   designation: string;
   station: string;
   supervisor?: string;
+  supervisorId?: string;
+  internshipStart?: string;
+  internshipEnd?: string;
+  internshipType?: 'SIWES' | 'Academic' | 'Volunteer' | 'Contract';
+  internDepartment?: string;
+  internStatus?: 'Active' | 'Completed' | 'Extended' | 'Terminated Early';
+  isIntern?: boolean;
   avatar: string;
   mustChangePassword: boolean;
   isFirstLogin: boolean;
@@ -82,6 +93,8 @@ const withSessionDefaults = (user: Omit<DemoUser, 'thematics' | 'isFirstLogin' |
   isFirstLogin: user.isFirstLogin ?? user.mustChangePassword,
   status: user.status ?? 'Active',
   isSafeguardingLead: user.isSafeguardingLead ?? false,
+  isIntern: user.isIntern ?? user.role === 'Intern',
+  internStatus: user.internStatus ?? (user.role === 'Intern' ? 'Active' : undefined),
 });
 
 export const demoUsers: DemoUser[] = [
@@ -249,6 +262,10 @@ const ROLE_PERMISSIONS: Record<UserRole, string[]> = {
   ],
   'Admin / Global Admin': ['*'],
   Admin: ['*'],
+  Driver: ['employee.*', 'attendance.*', 'leave.*', 'timesheets.*', 'requests.*', 'documents.read'],
+  'Cleaner / Janitor': ['employee.*', 'attendance.*', 'leave.*', 'timesheets.*'],
+  Intern: ['employee.*', 'attendance.*', 'leave.*', 'timesheets.*', 'requests.*', 'activity_reports.*', 'documents.read'],
+  'Safeguarding Lead': ['employee.*', 'safeguarding.*', 'attendance.*', 'leave.*', 'timesheets.*', 'requests.*'],
 };
 
 interface AuthState {
@@ -273,6 +290,8 @@ interface AuthState {
   addNotification: (message: string) => void;
   markNotificationsRead: () => void;
   hasPermission: (permission: string) => boolean;
+  assignedInterns: (supervisorId: string) => DemoUser[];
+  hasAssignedInterns: (supervisorId: string) => boolean;
 }
 
 const findDemoUser = (username: string) => {
@@ -287,6 +306,12 @@ const localAccounts = (): Array<DemoUser & { password: string }> => {
   } catch {
     return [];
   }
+};
+
+const allAccounts = (): DemoUser[] => {
+  const locals = localAccounts().map(({ password, ...user }) => withSessionDefaults(user));
+  const localIds = new Set(locals.map((u) => u.id));
+  return [...locals, ...demoUsers.filter((u) => !localIds.has(u.id))];
 };
 
 const findLocalAccount = (username: string) => {
@@ -336,6 +361,7 @@ export const dashboardRouteForRole = (role: UserRole) => {
   if (role === 'Finance Officer') return '/finance/dashboard';
   if (role === 'Audit Officer') return '/audit/dashboard';
   if (role === 'Supervisor') return '/supervisor/dashboard';
+  if (role === 'Intern') return '/intern/dashboard';
   return '/dashboard';
 };
 
@@ -555,6 +581,12 @@ export const useAuthStore = create<AuthState>()(
         return perms.some(
           (p) => p === permission || (p.endsWith('.*') && permission.startsWith(p.replace('.*', '')))
         );
+      },
+      assignedInterns: (supervisorId: string) => {
+        return allAccounts().filter(user => user.supervisorId === supervisorId);
+      },
+      hasAssignedInterns: (supervisorId: string) => {
+        return allAccounts().some(user => user.supervisorId === supervisorId);
       },
     }),
     { name: 'tlmn-demo-auth-v2' }

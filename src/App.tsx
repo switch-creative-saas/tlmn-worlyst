@@ -77,6 +77,15 @@ const ScannerPage = lazy(() =>
 const TimesheetsPage = lazy(() =>
   import('@/pages/timesheets/TimesheetsPage').then((m) => ({ default: m.TimesheetsPage }))
 );
+const HrTimesheetsPage = lazy(() =>
+  import('@/pages/timesheets/TimesheetsPage').then((m) => ({ default: m.HrTimesheetsPage }))
+);
+const NdTimesheetsPage = lazy(() =>
+  import('@/pages/timesheets/TimesheetsPage').then((m) => ({ default: m.NdTimesheetsPage }))
+);
+const FinanceTimesheetsPage = lazy(() =>
+  import('@/pages/timesheets/TimesheetsPage').then((m) => ({ default: m.FinanceTimesheetsPage }))
+);
 const MyTimesheetPage = lazy(() =>
   import('@/pages/MyWorkPages').then((m) => ({ default: m.MyTimesheetPage }))
 );
@@ -160,6 +169,10 @@ const MySafeguardingReportsPage = lazy(() =>
 const EnterpriseModulePage = lazy(() =>
   import('@/pages/EnterpriseModulePage').then((m) => ({ default: m.EnterpriseModulePage }))
 );
+const LogframePage = lazy(() => import('@/pages/programs/LogframePage').then((m) => ({ default: m.LogframePage })));
+const ProgramProgressPage = lazy(() => import('@/pages/executive/ProgramProgressPage').then((m) => ({ default: m.ProgramProgressPage })));
+const InternDashboard = lazy(() => import('@/pages/intern/InternDashboard').then((m) => ({ default: m.InternDashboard })));
+const MyInternsPage = lazy(() => import('@/pages/MyInternsPage').then((m) => ({ default: m.MyInternsPage })));
 
 // HR modules (existing)
 const Dashboard = lazy(() => import('@/pages/Dashboard').then((m) => ({ default: m.Dashboard })));
@@ -288,7 +301,12 @@ export default function App() {
             path="/programs/dashboard"
             element={<RoleDashboardPage />}
           />
+          <Route path="/programs/logframe" element={<LogframePage />} />
           <Route path="/programs/team" element={<EnterpriseModulePage title="My Team" description="View program team members, reporting structure, and direct reports." workflow={['Review direct reports', 'Track assignments', 'Monitor program delivery']} />} />
+          <Route path="/nd/programs" element={<ProgramProgressPage />} />
+          <Route path="/nd/timesheets" element={<NdTimesheetsPage />} />
+          <Route path="/intern/dashboard" element={<InternDashboard />} />
+          <Route path="/supervisor/interns" element={<MyInternsPage />} />
           <Route
             path="/projects"
             element={<EnterpriseModulePage title="Projects" description="Manage TLMN projects by thematic area, donor, budget, timeline, manager, and assigned staff." workflow={['Create project under a thematic area', 'Assign project manager and staff', 'Track budget, progress, reports, and approvals']} />}
@@ -311,6 +329,7 @@ export default function App() {
           <Route path="/reports/ngo" element={<NGOReportsPage />} />
           <Route path="/finance" element={<FinancePage />} />
           <Route path="/finance/dashboard" element={<RoleDashboardPage />} />
+          <Route path="/finance/staff-timesheets" element={<FinanceTimesheetsPage />} />
           <Route path="/finance/approved-payments" element={<EnterpriseModulePage title="Approved Payments" description="Review approved payment requests and finance processing status." workflow={['Review approved requests', 'Confirm payment processing', 'Archive finance record']} />} />
           <Route path="/audit" element={<AuditPage />} />
           <Route path="/audit/dashboard" element={<RoleDashboardPage />} />
@@ -385,6 +404,7 @@ export default function App() {
           <Route path="/hr/reports/*" element={<Reports />} />
           <Route path="/hr/leave" element={<Leave />} />
           <Route path="/hr/leave/*" element={<Leave />} />
+          <Route path="/hr/timesheets" element={<HrTimesheetsPage />} />
           <Route path="/hr/time-tracking" element={<TimeTracking />} />
           <Route path="/hr/time-tracking/*" element={<TimeTracking />} />
           <Route path="/hr/attendance" element={<QRAttendancePage />} />

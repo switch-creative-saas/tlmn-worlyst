@@ -44,14 +44,77 @@ interface StaffUser extends User {
   forcePasswordChange: boolean;
   temporaryPassword?: string;
   isSafeguardingLead?: boolean;
+  // Intern-specific fields
+  supervisorId?: string;
+  supervisorName?: string;
+  internshipStart?: string;
+  internshipEnd?: string;
+  internshipType?: string;
+  departmentUnit?: string;
+  isIntern?: boolean;
 }
 
 interface RoleDefinition {
   id: string;
   name: string;
+  category: 'PROGRAM' | 'FINANCE' | 'AUDIT' | 'HR' | 'ADMIN' | 'SUPPORT_STAFF' | 'INTERN' | 'LEADERSHIP' | 'OTHER';
   description: string;
   permissions: PermissionMatrix;
+  isApprovalRole: boolean;
+  canSuperviseInterns: boolean;
   system?: boolean;
+}
+
+interface EmploymentStatus {
+  id: string;
+  name: string;
+  description: string;
+}
+
+interface JobCategory {
+  id: string;
+  name: string;
+  description: string;
+}
+
+interface SalaryComponent {
+  id: string;
+  name: string;
+  type: 'Fixed' | 'Variable' | 'Allowance' | 'Deduction';
+  description: string;
+  defaultAmount?: number;
+  defaultPercentage?: number;
+}
+
+interface Location {
+  id: string;
+  name: string;
+  type: 'HQ' | 'State Office' | 'Field Office' | 'Project Office';
+  address: string;
+  city: string;
+  state: string;
+  country: string;
+  phone: string;
+  email?: string;
+  managerId?: string;
+}
+
+interface CostCenter {
+  id: string;
+  name: string;
+  code: string;
+  budget: number;
+  actualSpend: number;
+  department: string;
+}
+
+interface Announcement {
+  id: string;
+  title: string;
+  content: string;
+  visibility: 'HR' | 'All Staff';
+  createdAt: string;
+  createdBy: string;
 }
 
 interface StaffForm {
@@ -68,7 +131,73 @@ interface StaffForm {
   departmentHead: boolean;
   department: string;
   isSafeguardingLead: boolean;
+  // Intern-specific fields
+  supervisorId: string;
+  internshipStart: string;
+  internshipEnd: string;
+  internshipType: string;
+  departmentUnit: string;
 }
+
+const NIGERIAN_STATES = [
+  'Abia', 'Adamawa', 'Akwa Ibom', 'Anambra', 'Bauchi', 'Bayelsa', 'Benue', 'Borno',
+  'Cross River', 'Delta', 'Ebonyi', 'Edo', 'Ekiti', 'Enugu', 'FCT', 'Gombe',
+  'Imo', 'Jigawa', 'Kaduna', 'Kano', 'Katsina', 'Kebbi', 'Kogi', 'Kwara',
+  'Lagos', 'Nasarawa', 'Niger', 'Ogun', 'Ondo', 'Osun', 'Oyo', 'Plateau',
+  'Rivers', 'Sokoto', 'Taraba', 'Yobe', 'Zamfara'
+];
+
+const DEFAULT_EMPLOYMENT_STATUSES: EmploymentStatus[] = [
+  { id: 'es-1', name: 'Full-Time Permanent', description: 'Permanent full-time position' },
+  { id: 'es-2', name: 'Full-Time Contract', description: 'Fixed-term full-time contract' },
+  { id: 'es-3', name: 'Part-Time', description: 'Part-time position' },
+  { id: 'es-4', name: 'SIWES Intern', description: 'Student Industrial Work Experience Scheme' },
+  { id: 'es-5', name: 'Volunteer Intern', description: 'Volunteer internship' },
+  { id: 'es-6', name: 'Casual / Daily', description: 'Daily paid casual work' },
+  { id: 'es-7', name: 'Secondment', description: 'Staff on secondment' },
+  { id: 'es-8', name: 'On Probation', description: 'Probationary period' },
+];
+
+const DEFAULT_JOB_CATEGORIES: JobCategory[] = [
+  { id: 'jc-1', name: 'Programs', description: 'Program-related roles' },
+  { id: 'jc-2', name: 'Finance', description: 'Finance-related roles' },
+  { id: 'jc-3', name: 'Audit', description: 'Audit-related roles' },
+  { id: 'jc-4', name: 'Human Resources', description: 'HR-related roles' },
+  { id: 'jc-5', name: 'Communications', description: 'Communications-related roles' },
+  { id: 'jc-6', name: 'Administration', description: 'Admin-related roles' },
+  { id: 'jc-7', name: 'Operations', description: 'Operations-related roles' },
+  { id: 'jc-8', name: 'Technical Support', description: 'Technical support roles' },
+  { id: 'jc-9', name: 'Internship', description: 'Internship roles' },
+];
+
+const DEFAULT_SALARY_COMPONENTS: SalaryComponent[] = [
+  { id: 'sc-1', name: 'Basic Salary', type: 'Fixed', description: 'Base salary' },
+  { id: 'sc-2', name: 'Housing Allowance', type: 'Allowance', description: 'Housing allowance' },
+  { id: 'sc-3', name: 'Transport Allowance', type: 'Allowance', description: 'Transport allowance' },
+  { id: 'sc-4', name: 'Medical Allowance', type: 'Allowance', description: 'Medical allowance' },
+  { id: 'sc-5', name: 'Project Allowance', type: 'Variable', description: 'Project-based allowance' },
+  { id: 'sc-6', name: 'Field Allowance', type: 'Variable', description: 'Field work allowance' },
+  { id: 'sc-7', name: 'PAYE Tax', type: 'Deduction', description: 'Pay As You Earn tax' },
+  { id: 'sc-8', name: 'Pension', type: 'Deduction', description: 'Pension contribution' },
+  { id: 'sc-9', name: 'NHF', type: 'Deduction', description: 'National Housing Fund' },
+];
+
+const DEFAULT_COST_CENTERS: CostCenter[] = [
+  { id: 'cc-1', name: 'Leprosy Programs', code: 'CC-001', budget: 5000000, actualSpend: 3500000, department: 'Programs' },
+  { id: 'cc-2', name: 'NTD Programs', code: 'CC-002', budget: 3000000, actualSpend: 2200000, department: 'Programs' },
+  { id: 'cc-3', name: 'Disability Programs', code: 'CC-003', budget: 2000000, actualSpend: 1500000, department: 'Programs' },
+  { id: 'cc-4', name: 'Administration', code: 'CC-004', budget: 1500000, actualSpend: 1000000, department: 'Administration' },
+  { id: 'cc-5', name: 'HR & Capacity', code: 'CC-005', budget: 1000000, actualSpend: 700000, department: 'Human Resources' },
+  { id: 'cc-6', name: 'Communications', code: 'CC-006', budget: 500000, actualSpend: 300000, department: 'Communications' },
+];
+
+const STORAGE_EMPLOYMENT_STATUSES = 'tlmn_hr_admin_employment_statuses';
+const STORAGE_JOB_CATEGORIES = 'tlmn_hr_admin_job_categories';
+const STORAGE_SALARY_COMPONENTS = 'tlmn_hr_admin_salary_components';
+const STORAGE_LOCATIONS = 'tlmn_hr_admin_locations';
+const STORAGE_COST_CENTERS = 'tlmn_hr_admin_cost_centers';
+const STORAGE_ANNOUNCEMENTS = 'tlmn_hr_admin_announcements';
+const STORAGE_CONFIGURATION = 'tlmn_hr_admin_configuration';
 
 const STORAGE_USERS = 'tlmn_hr_admin_staff_users';
 const STORAGE_ROLES = 'tlmn_hr_admin_roles';
@@ -87,23 +216,33 @@ const SYSTEM_ROLES = [
   'Communications Officer',
   'National Director',
   'Admin / Global Admin',
+  'Driver',
+  'Cleaner / Janitor',
+  'Intern',
+  'Safeguarding Lead',
 ];
 
 const PERMISSION_MODULES = [
   'Dashboard',
-  'Timesheets',
+  'Employee Management',
+  'HR Administration',
   'Attendance',
   'Leave',
+  'Timesheets',
   'Requests',
-  'Reports',
-  'Audit',
-  'Finance',
-  'HR Admin',
+  'Activity Reports',
+  'Logframe',
   'Recruitment',
   'Onboarding',
   'Training',
-  'Goals',
   'Documents',
+  'Finance',
+  'Audit',
+  'Announcements',
+  'Goals/OKRs',
+  'Safeguarding',
+  'Settings',
+  'Branding',
 ];
 
 const PERMISSION_ACTIONS: PermissionAction[] = ['view', 'create', 'edit', 'delete', 'approve'];
@@ -216,72 +355,186 @@ const defaultRoles = (): RoleDefinition[] => {
     {
       id: 'role-ess',
       name: 'Employee (ESS)',
+      category: 'OTHER',
       description: 'Self-service staff role with basic view access and personal submissions.',
       permissions: employee,
+      isApprovalRole: false,
+      canSuperviseInterns: false,
       system: true,
     },
     {
       id: 'role-supervisor',
       name: 'Supervisor',
+      category: 'OTHER',
       description: 'Employee role plus approvals for timesheets and leave.',
       permissions: supervisor,
+      isApprovalRole: true,
+      canSuperviseInterns: true,
       system: true,
     },
     {
       id: 'role-program-officer',
       name: 'Program Officer',
+      category: 'PROGRAM',
       description: 'Program staff role for creating requests and reports.',
       permissions: programOfficer,
+      isApprovalRole: false,
+      canSuperviseInterns: false,
       system: true,
     },
     {
       id: 'role-program-lead',
       name: 'Program Lead',
+      category: 'PROGRAM',
       description: 'Program leadership role for request and report approvals.',
       permissions: programLead,
+      isApprovalRole: true,
+      canSuperviseInterns: true,
       system: true,
     },
     {
       id: 'role-audit',
       name: 'Audit Officer',
+      category: 'AUDIT',
       description: 'Full access to audit reviews, findings, and compliance workflows.',
       permissions: mergePermissions(employee, ['Audit'], PERMISSION_ACTIONS),
+      isApprovalRole: true,
+      canSuperviseInterns: false,
       system: true,
     },
     {
       id: 'role-finance',
       name: 'Finance Officer',
+      category: 'FINANCE',
       description: 'Full access to finance workflows, budgets, and payment processing.',
       permissions: mergePermissions(employee, ['Finance'], PERMISSION_ACTIONS),
+      isApprovalRole: true,
+      canSuperviseInterns: false,
       system: true,
     },
     {
       id: 'role-hr-officer',
       name: 'HR Officer',
+      category: 'HR',
       description: 'Operational HR access for staff records and onboarding support.',
       permissions: mergePermissions(employee, ['HR Admin', 'Recruitment', 'Onboarding'], ['view', 'create', 'edit']),
+      isApprovalRole: false,
+      canSuperviseInterns: true,
       system: true,
     },
     {
       id: 'role-hr-manager',
       name: 'HR Manager',
+      category: 'HR',
       description: 'Full HR administration access.',
       permissions: mergePermissions(employee, ['HR Admin'], PERMISSION_ACTIONS),
+      isApprovalRole: true,
+      canSuperviseInterns: true,
       system: true,
     },
     {
       id: 'role-national-director',
       name: 'National Director',
+      category: 'LEADERSHIP',
       description: 'Full platform access for executive oversight and final approvals.',
       permissions: allAccess(),
+      isApprovalRole: true,
+      canSuperviseInterns: true,
       system: true,
     },
     {
       id: 'role-admin',
       name: 'Admin / Global Admin',
+      category: 'ADMIN',
       description: 'Super access for global system administration.',
       permissions: allAccess(),
+      isApprovalRole: true,
+      canSuperviseInterns: true,
       system: true,
+    },
+    {
+      id: 'role-driver',
+      name: 'Driver',
+      category: 'SUPPORT_STAFF',
+      description: 'Transport staff with basic self-service access.',
+      permissions: mergePermissions(
+        grant(['Dashboard', 'Attendance', 'Documents'], ['view']),
+        ['Timesheets', 'Leave', 'Requests'],
+        ['view', 'create']
+      ),
+      isApprovalRole: false,
+      canSuperviseInterns: false,
+      system: false,
+    },
+    {
+      id: 'role-cleaner',
+      name: 'Cleaner / Janitor',
+      category: 'SUPPORT_STAFF',
+      description: 'Facility staff with basic attendance and leave access.',
+      permissions: mergePermissions(
+        grant(['Dashboard', 'Attendance'], ['view']),
+        ['Timesheets', 'Leave'],
+        ['view', 'create']
+      ),
+      isApprovalRole: false,
+      canSuperviseInterns: false,
+      system: false,
+    },
+    {
+      id: 'role-intern',
+      name: 'Intern',
+      category: 'INTERN',
+      description: 'Temporary intern with supervised access to requests and reports.',
+      permissions: mergePermissions(
+        grant(['Dashboard', 'Attendance', 'Documents'], ['view']),
+        ['Timesheets', 'Leave', 'Requests', 'Reports'],
+        ['view', 'create']
+      ),
+      isApprovalRole: false,
+      canSuperviseInterns: false,
+      system: false,
+    },
+    {
+      id: 'role-receptionist',
+      name: 'Receptionist',
+      category: 'SUPPORT_STAFF',
+      description: 'Front desk staff with attendance view and visitor management.',
+      permissions: mergePermissions(
+        grant(['Dashboard', 'Attendance', 'Documents'], ['view']),
+        ['Timesheets', 'Leave', 'Requests'],
+        ['view', 'create']
+      ),
+      isApprovalRole: false,
+      canSuperviseInterns: false,
+      system: false,
+    },
+    {
+      id: 'role-communications-officer',
+      name: 'Communications Officer',
+      category: 'ADMIN',
+      description: 'Manages announcements, news, documents, and org communications.',
+      permissions: mergePermissions(
+        employee,
+        ['Announcements', 'Documents', 'Goals'],
+        PERMISSION_ACTIONS
+      ),
+      isApprovalRole: false,
+      canSuperviseInterns: false,
+      system: false,
+    },
+    {
+      id: 'role-safeguarding-lead',
+      name: 'Safeguarding Lead',
+      category: 'PROGRAM',
+      description: 'Receives and manages safeguarding reports.',
+      permissions: mergePermissions(
+        employee,
+        ['Safeguarding'],
+        PERMISSION_ACTIONS
+      ),
+      isApprovalRole: false,
+      canSuperviseInterns: false,
+      system: false,
     },
   ];
 };
@@ -300,6 +553,12 @@ const defaultStaffForm = (): StaffForm => ({
   departmentHead: false,
   department: 'Programs',
   isSafeguardingLead: false,
+  // Intern-specific fields
+  supervisorId: '',
+  internshipStart: '',
+  internshipEnd: '',
+  internshipType: 'SIWES',
+  departmentUnit: '',
 });
 
 const staffFromSeed = (user: User): StaffUser => ({
@@ -314,6 +573,14 @@ const staffFromSeed = (user: User): StaffUser => ({
   departmentHead: false,
   forcePasswordChange: false,
   isSafeguardingLead: false,
+  // Intern-specific fields
+  isIntern: user.userRoles.includes('Intern'),
+  supervisorId: undefined,
+  supervisorName: undefined,
+  internshipStart: undefined,
+  internshipEnd: undefined,
+  internshipType: undefined,
+  departmentUnit: undefined,
 });
 
 const generatePassword = () => {
@@ -344,10 +611,164 @@ export function HRAdministration() {
   const [jobSubTab, setJobSubTab] = useState('Manage Job Titles');
   const [orgSubTab, setOrgSubTab] = useState('General Information');
   const [search, setSearch] = useState('');
-  const [staffUsers, setStaffUsers] = useState<StaffUser[]>(() =>
-    loadJson(STORAGE_USERS, seedUsers.map(staffFromSeed))
-  );
-  const [roles, setRoles] = useState<RoleDefinition[]>(() => loadJson(STORAGE_ROLES, defaultRoles()));
+  
+  // Fix: Clear invalid localStorage data and use defaults
+  const [staffUsers, setStaffUsers] = useState<StaffUser[]>(() => {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_USERS);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          return parsed;
+        }
+      }
+    } catch (e) {
+      // Ignore invalid data
+    }
+    return seedUsers.map(staffFromSeed);
+  });
+  const [roles, setRoles] = useState<RoleDefinition[]>(() => {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_ROLES);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          return parsed;
+        }
+      }
+    } catch (e) {
+      // Ignore invalid data
+    }
+    return defaultRoles();
+  });
+  const [employmentStatuses, setEmploymentStatuses] = useState<EmploymentStatus[]>(() => {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_EMPLOYMENT_STATUSES);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          return parsed;
+        }
+      }
+    } catch (e) {
+      // Ignore invalid data
+    }
+    return DEFAULT_EMPLOYMENT_STATUSES;
+  });
+  const [jobCategories, setJobCategories] = useState<JobCategory[]>(() => {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_JOB_CATEGORIES);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          return parsed;
+        }
+      }
+    } catch (e) {
+      // Ignore invalid data
+    }
+    return DEFAULT_JOB_CATEGORIES;
+  });
+  const [salaryComponents, setSalaryComponents] = useState<SalaryComponent[]>(() => {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_SALARY_COMPONENTS);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          return parsed;
+        }
+      }
+    } catch (e) {
+      // Ignore invalid data
+    }
+    return DEFAULT_SALARY_COMPONENTS;
+  });
+  const [locations, setLocations] = useState<Location[]>(() => {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_LOCATIONS);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          return parsed;
+        }
+      }
+    } catch (e) {
+      // Ignore invalid data
+    }
+    return [
+      { id: 'loc-1', name: 'National Office', type: 'HQ', address: '', city: 'Abuja', state: 'FCT', country: 'Nigeria', phone: '+234 801 234 5678' },
+      { id: 'loc-2', name: 'Kano Field Office', type: 'Field Office', address: '', city: 'Kano', state: 'Kano', country: 'Nigeria', phone: '+234 802 345 6789' },
+    ];
+  });
+  const [costCenters, setCostCenters] = useState<CostCenter[]>(() => {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_COST_CENTERS);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          return parsed;
+        }
+      }
+    } catch (e) {
+      // Ignore invalid data
+    }
+    return DEFAULT_COST_CENTERS;
+  });
+  const [announcements, setAnnouncements] = useState<Announcement[]>(() => {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_ANNOUNCEMENTS);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          return parsed;
+        }
+      }
+    } catch (e) {
+      // Ignore invalid data
+    }
+    return [];
+  });
+  const [configuration, setConfiguration] = useState<any>(() => {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_CONFIGURATION);
+      if (raw) {
+        return JSON.parse(raw);
+      }
+    } catch (e) {
+      // Ignore invalid data
+    }
+    return {
+      leaveTypes: [
+        { name: 'Annual', days: 21, carryOver: true, maxCarryOver: 10, requiresMedical: false },
+        { name: 'Sick', days: 14, carryOver: false, requiresMedical: true },
+        { name: 'Maternity', days: 90, carryOver: false, requiresMedical: false },
+        { name: 'Paternity', days: 14, carryOver: false, requiresMedical: false },
+        { name: 'Emergency', days: 7, carryOver: false, requiresMedical: false },
+        { name: 'Study', days: 30, carryOver: false, requiresMedical: false },
+        { name: 'Unpaid', days: 0, carryOver: false, requiresMedical: false },
+      ],
+      timesheet: {
+        submissionDeadline: 'Every Friday',
+        approvalRequired: true,
+        overtimeTracking: false,
+      },
+      notifications: {
+        newRequestSubmitted: true,
+        requestApproved: true,
+        requestRejected: true,
+        leaveApproved: true,
+        attendanceAlert: true,
+        newAnnouncement: true,
+      },
+      system: {
+        dateFormat: 'DD/MM/YYYY',
+        currency: 'NGN',
+        timezone: 'Africa/Lagos',
+        financialYearStart: 'January',
+        ndApprovalThreshold: 500000,
+      },
+    };
+  });
   const [staffDrawerOpen, setStaffDrawerOpen] = useState(false);
   const safeguardingLeadId = useSafeguardingStore((state) => state.safeguardingLeadId);
   const setSafeguardingLead = useSafeguardingStore((state) => state.setLead);
@@ -363,11 +784,94 @@ export function HRAdministration() {
   } | null>(null);
   const [roleModalOpen, setRoleModalOpen] = useState(false);
   const [editingRoleId, setEditingRoleId] = useState<string | null>(null);
+  const [deleteRoleModalOpen, setDeleteRoleModalOpen] = useState(false);
+  const [roleToDelete, setRoleToDelete] = useState<RoleDefinition | null>(null);
+  const [deleteConfirmText, setDeleteConfirmText] = useState('');
   const [roleForm, setRoleForm] = useState<RoleDefinition>({
     id: '',
     name: '',
+    category: 'OTHER',
     description: '',
     permissions: emptyPermissions(),
+    isApprovalRole: false,
+    canSuperviseInterns: false,
+  });
+  const [jobModalOpen, setJobModalOpen] = useState(false);
+  const [editingJobId, setEditingJobId] = useState<string | null>(null);
+  const [jobForm, setJobForm] = useState<any>({
+    id: '',
+    title: '',
+    description: '',
+    payGrade: '',
+    specification: '',
+    jobDescription: '',
+    requiredQualifications: '',
+    keyResponsibilities: '',
+  });
+  const [payGradeModalOpen, setPayGradeModalOpen] = useState(false);
+  const [editingPayGradeId, setEditingPayGradeId] = useState<string | null>(null);
+  const [payGradeForm, setPayGradeForm] = useState<any>({
+    id: '',
+    name: '',
+    level: '',
+    currency: 'NGN',
+    minSalary: '',
+    maxSalary: '',
+  });
+  const [employmentStatusModalOpen, setEmploymentStatusModalOpen] = useState(false);
+  const [editingEmploymentStatusId, setEditingEmploymentStatusId] = useState<string | null>(null);
+  const [employmentStatusForm, setEmploymentStatusForm] = useState<any>({
+    id: '',
+    name: '',
+    description: '',
+  });
+  const [jobCategoryModalOpen, setJobCategoryModalOpen] = useState(false);
+  const [editingJobCategoryId, setEditingJobCategoryId] = useState<string | null>(null);
+  const [jobCategoryForm, setJobCategoryForm] = useState<any>({
+    id: '',
+    name: '',
+    description: '',
+  });
+  const [salaryComponentModalOpen, setSalaryComponentModalOpen] = useState(false);
+  const [editingSalaryComponentId, setEditingSalaryComponentId] = useState<string | null>(null);
+  const [salaryComponentForm, setSalaryComponentForm] = useState<any>({
+    id: '',
+    name: '',
+    type: 'Fixed',
+    description: '',
+    defaultAmount: '',
+    defaultPercentage: '',
+  });
+  const [locationModalOpen, setLocationModalOpen] = useState(false);
+  const [editingLocationId, setEditingLocationId] = useState<string | null>(null);
+  const [locationForm, setLocationForm] = useState<any>({
+    id: '',
+    name: '',
+    type: 'Field Office',
+    address: '',
+    city: '',
+    state: '',
+    country: 'Nigeria',
+    phone: '',
+    email: '',
+    managerId: '',
+  });
+  const [costCenterModalOpen, setCostCenterModalOpen] = useState(false);
+  const [editingCostCenterId, setEditingCostCenterId] = useState<string | null>(null);
+  const [costCenterForm, setCostCenterForm] = useState<any>({
+    id: '',
+    name: '',
+    code: '',
+    budget: '',
+    department: '',
+  });
+  const [announcementModalOpen, setAnnouncementModalOpen] = useState(false);
+  const [editingAnnouncementId, setEditingAnnouncementId] = useState<string | null>(null);
+  const [announcementForm, setAnnouncementForm] = useState<any>({
+    id: '',
+    title: '',
+    content: '',
+    visibility: 'All Staff',
   });
 
   const tabs = ['Users', 'Manage User Roles', 'Job', 'Organization', 'Announcements', 'Configuration'];
@@ -387,6 +891,34 @@ export function HRAdministration() {
   useEffect(() => {
     window.localStorage.setItem(STORAGE_ROLES, JSON.stringify(roles));
   }, [roles]);
+
+  useEffect(() => {
+    window.localStorage.setItem(STORAGE_EMPLOYMENT_STATUSES, JSON.stringify(employmentStatuses));
+  }, [employmentStatuses]);
+
+  useEffect(() => {
+    window.localStorage.setItem(STORAGE_JOB_CATEGORIES, JSON.stringify(jobCategories));
+  }, [jobCategories]);
+
+  useEffect(() => {
+    window.localStorage.setItem(STORAGE_SALARY_COMPONENTS, JSON.stringify(salaryComponents));
+  }, [salaryComponents]);
+
+  useEffect(() => {
+    window.localStorage.setItem(STORAGE_LOCATIONS, JSON.stringify(locations));
+  }, [locations]);
+
+  useEffect(() => {
+    window.localStorage.setItem(STORAGE_COST_CENTERS, JSON.stringify(costCenters));
+  }, [costCenters]);
+
+  useEffect(() => {
+    window.localStorage.setItem(STORAGE_ANNOUNCEMENTS, JSON.stringify(announcements));
+  }, [announcements]);
+
+  useEffect(() => {
+    window.localStorage.setItem(STORAGE_CONFIGURATION, JSON.stringify(configuration));
+  }, [configuration]);
 
   const filteredUsers = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -442,12 +974,14 @@ export function HRAdministration() {
     const password = generatePassword();
     const username = usernameFromName(staffForm.firstName, staffForm.lastName);
     const thematics = selectedThematics(staffForm.thematicProjects);
+    const isIntern = staffForm.roles.includes('Intern');
     const currentLead = [...staffUsers, ...loadJson<Array<DemoUser & { password: string }>>(LOCAL_AUTH_ACCOUNTS_KEY, [])]
       .find((user) => user.id === safeguardingLeadId || ('isSafeguardingLead' in user && user.isSafeguardingLead));
     if (staffForm.isSafeguardingLead && currentLead) {
       const ok = window.confirm(`This will replace ${'employeeName' in currentLead ? currentLead.employeeName : currentLead.name} as Safeguarding Lead. Continue?`);
       if (!ok) return;
     }
+    const supervisor = staffUsers.find(u => u.id === staffForm.supervisorId);
     const newStaff: StaffUser = {
       id: `staff-${Date.now()}`,
       username,
@@ -468,6 +1002,14 @@ export function HRAdministration() {
       forcePasswordChange: true,
       temporaryPassword: password,
       isSafeguardingLead: staffForm.isSafeguardingLead,
+      // Intern fields
+      isIntern,
+      supervisorId: staffForm.supervisorId,
+      supervisorName: supervisor?.employeeName,
+      internshipStart: staffForm.internshipStart,
+      internshipEnd: staffForm.internshipEnd,
+      internshipType: staffForm.internshipType,
+      departmentUnit: staffForm.departmentUnit,
     };
 
     const outbox = loadJson<Array<Record<string, string>>>(STORAGE_OUTBOX, []);
@@ -498,12 +1040,20 @@ export function HRAdministration() {
       assignedProjects: Object.values(staffForm.thematicProjects).flat(),
       designation: staffForm.designation,
       station: staffForm.station,
-      supervisor: '',
+      supervisor: supervisor?.employeeName || '',
+      supervisorId: staffForm.supervisorId,
       avatar: staffForm.profilePhoto || `https://i.pravatar.cc/150?u=${username}`,
       mustChangePassword: true,
       isFirstLogin: true,
       status: 'Active',
       isSafeguardingLead: staffForm.isSafeguardingLead,
+      // Intern-specific fields
+      isIntern: isIntern,
+      internshipStart: staffForm.internshipStart,
+      internshipEnd: staffForm.internshipEnd,
+      internshipType: staffForm.internshipType as 'SIWES' | 'Academic' | 'Volunteer' | 'Contract',
+      internDepartment: staffForm.departmentUnit,
+      internStatus: isIntern ? 'Active' : undefined,
       password,
     };
     const nextAuthAccounts = [authUser, ...authAccounts.filter((account) => account.username !== username)].map((account) => ({
@@ -526,7 +1076,15 @@ export function HRAdministration() {
 
   const openAddRole = () => {
     setEditingRoleId(null);
-    setRoleForm({ id: '', name: '', description: '', permissions: emptyPermissions() });
+    setRoleForm({
+      id: '',
+      name: '',
+      category: 'OTHER',
+      description: '',
+      permissions: emptyPermissions(),
+      isApprovalRole: false,
+      canSuperviseInterns: false,
+    });
     setRoleModalOpen(true);
   };
 
@@ -556,12 +1114,32 @@ export function HRAdministration() {
     setRoleModalOpen(false);
   };
 
-  const deleteRole = (role: RoleDefinition) => {
-    if (assignedUserCount(role.name) > 0) {
-      toast.error('Cannot delete a role assigned to users');
+  const openDeleteRoleModal = (role: RoleDefinition) => {
+    if (role.system) {
+      toast.error('Cannot delete a system role');
       return;
     }
-    setRoles((current) => current.filter((item) => item.id !== role.id));
+    setRoleToDelete(role);
+    setDeleteConfirmText('');
+    setDeleteRoleModalOpen(true);
+  };
+
+  const confirmDeleteRole = () => {
+    if (!roleToDelete || deleteConfirmText !== 'DELETE') return;
+    
+    // Reassign users to Employee (ESS)
+    setStaffUsers((current) =>
+      current.map((user) => ({
+        ...user,
+        userRoles: user.userRoles.includes(roleToDelete.name)
+          ? ['Employee (ESS)']
+          : user.userRoles,
+      }))
+    );
+    setRoles((current) => current.filter((item) => item.id !== roleToDelete.id));
+    setDeleteRoleModalOpen(false);
+    setRoleToDelete(null);
+    setDeleteConfirmText('');
     toast.success('Role deleted');
   };
 
@@ -650,6 +1228,14 @@ export function HRAdministration() {
     }
 
     if (staffStep === 2) {
+      const isIntern = staffForm.roles.includes('Intern');
+      const possibleSupervisors = staffUsers.filter(user => 
+        user.userRoles.some(role => 
+          ['Supervisor', 'Program Lead', 'HR Manager', 'Finance Officer', 'Audit Officer'].includes(role) ||
+          roles.find(r => r.name === role)?.canSuperviseInterns
+        )
+      );
+
       return (
         <div className="space-y-4">
           <div className="grid gap-3 sm:grid-cols-2">
@@ -670,6 +1256,75 @@ export function HRAdministration() {
               <span className="text-gray-600">Only one active Safeguarding Lead can receive confidential reports at a time.</span>
             </span>
           </label>
+
+          {isIntern && (
+            <div className="space-y-4 rounded-xl border border-gray-200 bg-white p-4">
+              <h3 className="font-semibold text-gray-900">Intern Details</h3>
+              
+              <div className="grid gap-4 md:grid-cols-2">
+                <label className="space-y-1 text-sm">
+                  <span className="font-medium text-gray-700">Assign Supervisor *</span>
+                  <select
+                    value={staffForm.supervisorId}
+                    onChange={(e) => updateStaffForm({ supervisorId: e.target.value })}
+                    className="h-10 w-full rounded-lg border border-gray-200 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#82154F]/20"
+                  >
+                    <option value="">Select a supervisor</option>
+                    {possibleSupervisors.map((supervisor) => (
+                      <option key={supervisor.id} value={supervisor.id}>
+                        {supervisor.employeeName}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <label className="space-y-1 text-sm">
+                  <span className="font-medium text-gray-700">Department / Unit</span>
+                  <input
+                    type="text"
+                    value={staffForm.departmentUnit}
+                    onChange={(e) => updateStaffForm({ departmentUnit: e.target.value })}
+                    className="h-10 w-full rounded-lg border border-gray-200 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#82154F]/20"
+                    placeholder="e.g., Programs Department"
+                  />
+                </label>
+
+                <label className="space-y-1 text-sm">
+                  <span className="font-medium text-gray-700">Internship Start Date *</span>
+                  <input
+                    type="date"
+                    value={staffForm.internshipStart}
+                    onChange={(e) => updateStaffForm({ internshipStart: e.target.value })}
+                    className="h-10 w-full rounded-lg border border-gray-200 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#82154F]/20"
+                  />
+                </label>
+
+                <label className="space-y-1 text-sm">
+                  <span className="font-medium text-gray-700">Internship End Date *</span>
+                  <input
+                    type="date"
+                    value={staffForm.internshipEnd}
+                    onChange={(e) => updateStaffForm({ internshipEnd: e.target.value })}
+                    className="h-10 w-full rounded-lg border border-gray-200 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#82154F]/20"
+                  />
+                </label>
+
+                <label className="space-y-1 text-sm">
+                  <span className="font-medium text-gray-700">Internship Type *</span>
+                  <select
+                    value={staffForm.internshipType}
+                    onChange={(e) => updateStaffForm({ internshipType: e.target.value })}
+                    className="h-10 w-full rounded-lg border border-gray-200 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#82154F]/20"
+                  >
+                    <option value="SIWES">SIWES</option>
+                    <option value="Academic">Academic</option>
+                    <option value="Volunteer">Volunteer</option>
+                    <option value="Contract">Contract</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+          )}
         </div>
       );
     }
@@ -894,17 +1549,27 @@ export function HRAdministration() {
                   <tbody className="divide-y divide-gray-100">
                     {roles.map((role) => (
                       <tr key={role.id} className="hover:bg-gray-50">
-                        <td className="px-4 py-3 text-sm font-medium text-gray-900">{role.name}</td>
-                        <td className="px-4 py-3 text-sm text-gray-600">{role.description}</td>
+                        <td className="px-4 py-3 text-sm font-medium text-gray-900 flex items-center gap-2">
+                          {role.system && <svg className="w-4 h-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                          </svg>}
+                          {role.name}
+                        </td>
+                        <td className="px-4 py-3 text-sm text-gray-600">
+                          {role.system && <span className="text-xs text-gray-400 mr-2">System role — limited editing</span>}
+                          {role.description}
+                        </td>
                         <td className="px-4 py-3 text-sm text-gray-700">{assignedUserCount(role.name)}</td>
                         <td className="px-4 py-3">
                           <div className="flex items-center gap-1">
                             <button className="rounded p-1 hover:bg-gray-100" onClick={() => openEditRole(role)}>
                               <Pencil className="h-4 w-4 text-gray-500" />
                             </button>
-                            <button className="rounded p-1 hover:bg-gray-100" onClick={() => deleteRole(role)}>
-                              <Trash2 className="h-4 w-4 text-[#E1332A]" />
-                            </button>
+                            {!role.system && (
+                              <button className="rounded p-1 hover:bg-gray-100" onClick={() => openDeleteRoleModal(role)}>
+                                <Trash2 className="h-4 w-4 text-[#E1332A]" />
+                              </button>
+                            )}
                           </div>
                         </td>
                       </tr>
@@ -916,28 +1581,330 @@ export function HRAdministration() {
           )}
 
           {activeTab === 'Job' && (
-            <LegacyJobTab
-              jobSubTabs={jobSubTabs}
-              jobSubTab={jobSubTab}
-              setJobSubTab={setJobSubTab}
-            />
-          )}
+        <LegacyJobTab
+          jobSubTabs={jobSubTabs}
+          jobSubTab={jobSubTab}
+          setJobSubTab={setJobSubTab}
+          jobTitles={jobTitles}
+          payGrades={payGrades}
+          employmentStatuses={employmentStatuses}
+          jobCategories={jobCategories}
+          salaryComponents={salaryComponents}
+          jobModalOpen={jobModalOpen}
+          setJobModalOpen={setJobModalOpen}
+          jobForm={jobForm}
+          setJobForm={setJobForm}
+          editingJobId={editingJobId}
+          setEditingJobId={setEditingJobId}
+          payGradeModalOpen={payGradeModalOpen}
+          setPayGradeModalOpen={setPayGradeModalOpen}
+          payGradeForm={payGradeForm}
+          setPayGradeForm={setPayGradeForm}
+          editingPayGradeId={editingPayGradeId}
+          setEditingPayGradeId={setEditingPayGradeId}
+          employmentStatusModalOpen={employmentStatusModalOpen}
+          setEmploymentStatusModalOpen={setEmploymentStatusModalOpen}
+          employmentStatusForm={employmentStatusForm}
+          setEmploymentStatusForm={setEmploymentStatusForm}
+          editingEmploymentStatusId={editingEmploymentStatusId}
+          setEditingEmploymentStatusId={setEditingEmploymentStatusId}
+          jobCategoryModalOpen={jobCategoryModalOpen}
+          setJobCategoryModalOpen={setJobCategoryModalOpen}
+          jobCategoryForm={jobCategoryForm}
+          setJobCategoryForm={setJobCategoryForm}
+          editingJobCategoryId={editingJobCategoryId}
+          setEditingJobCategoryId={setEditingJobCategoryId}
+          salaryComponentModalOpen={salaryComponentModalOpen}
+          setSalaryComponentModalOpen={setSalaryComponentModalOpen}
+          salaryComponentForm={salaryComponentForm}
+          setSalaryComponentForm={setSalaryComponentForm}
+          editingSalaryComponentId={editingSalaryComponentId}
+          setEditingSalaryComponentId={setEditingSalaryComponentId}
+          staffUsers={staffUsers}
+        />
+      )}
 
-          {activeTab === 'Organization' && (
-            <LegacyOrganizationTab
-              appName={appName}
-              orgSubTabs={orgSubTabs}
-              orgSubTab={orgSubTab}
-              setOrgSubTab={setOrgSubTab}
-            />
-          )}
+      {activeTab === 'Organization' && (
+        <LegacyOrganizationTab
+          appName={appName}
+          orgSubTabs={orgSubTabs}
+          orgSubTab={orgSubTab}
+          setOrgSubTab={setOrgSubTab}
+          locations={locations}
+          costCenters={costCenters}
+          locationModalOpen={locationModalOpen}
+          setLocationModalOpen={setLocationModalOpen}
+          locationForm={locationForm}
+          setLocationForm={setLocationForm}
+          editingLocationId={editingLocationId}
+          setEditingLocationId={setEditingLocationId}
+          costCenterModalOpen={costCenterModalOpen}
+          setCostCenterModalOpen={setCostCenterModalOpen}
+          costCenterForm={costCenterForm}
+          setCostCenterForm={setCostCenterForm}
+          editingCostCenterId={editingCostCenterId}
+          setEditingCostCenterId={setEditingCostCenterId}
+          staffUsers={staffUsers}
+        />
+      )}
 
-          {(activeTab === 'Announcements' || activeTab === 'Configuration') && (
-            <div className="rounded-xl border border-gray-100 bg-white p-8 text-center shadow-sm">
-              <h2 className="text-lg font-semibold text-gray-900">{activeTab}</h2>
-              <p className="mt-1 text-sm text-gray-500">Configuration options will appear here.</p>
+      {activeTab === 'Announcements' && (
+        <div>
+          <div className="mb-4 flex items-center justify-between">
+            <h2 className="text-lg font-semibold text-gray-900">Announcements</h2>
+            <Button onClick={() => {
+              setAnnouncementForm({ id: '', title: '', content: '', visibility: 'All Staff' });
+              setEditingAnnouncementId(null);
+              setAnnouncementModalOpen(true);
+            }} className="rounded-full bg-[#247833] text-white hover:bg-[#1F682C]">
+              <Plus className="h-4 w-4" />
+              Create
+            </Button>
+          </div>
+          <div className="space-y-4">
+            {announcements.map((announcement) => (
+              <div key={announcement.id} className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h3 className="text-lg font-semibold text-gray-900">{announcement.title}</h3>
+                    <p className="text-sm text-gray-500">{new Date(announcement.createdAt).toLocaleString()} • {announcement.visibility}</p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button className="rounded p-1 hover:bg-gray-100" onClick={() => {
+                      setAnnouncementForm(announcement);
+                      setEditingAnnouncementId(announcement.id);
+                      setAnnouncementModalOpen(true);
+                    }}>
+                      <Pencil className="h-4 w-4 text-gray-500" />
+                    </button>
+                    <button className="rounded p-1 hover:bg-gray-100" onClick={() => {
+                      setAnnouncements(prev => prev.filter(a => a.id !== announcement.id));
+                    }}>
+                      <Trash2 className="h-4 w-4 text-[#E1332A]" />
+                    </button>
+                  </div>
+                </div>
+                <p className="mt-3 text-gray-700">{announcement.content}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {activeTab === 'Configuration' && (
+        <div className="space-y-8">
+          <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+            <h3 className="mb-4 text-lg font-semibold text-gray-900">Leave Configuration</h3>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[640px]">
+                <thead className="bg-gray-50">
+                  <tr className="border-b border-gray-200">
+                    <TableHead>Leave Type</TableHead>
+                    <TableHead>Days Entitlement</TableHead>
+                    <TableHead>Carry Over</TableHead>
+                    <TableHead>Max Carry Over Days</TableHead>
+                    <TableHead>Requires Medical</TableHead>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-100">
+                  {configuration.leaveTypes.map((leaveType: any, index: number) => (
+                    <tr key={leaveType.name} className="hover:bg-gray-50">
+                      <td className="px-4 py-3 text-sm font-medium text-gray-900">{leaveType.name}</td>
+                      <td className="px-4 py-3">
+                        <input
+                          type="number"
+                          value={leaveType.days}
+                          onChange={(e) => {
+                            setConfiguration(prev => {
+                              const newLeaveTypes = [...prev.leaveTypes];
+                              newLeaveTypes[index].days = Number(e.target.value);
+                              return { ...prev, leaveTypes: newLeaveTypes };
+                            });
+                          }}
+                          className="w-24 rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#82154F]/20"
+                        />
+                      </td>
+                      <td className="px-4 py-3">
+                        <Checkbox
+                          checked={leaveType.carryOver}
+                          onCheckedChange={(checked) => {
+                            setConfiguration(prev => {
+                              const newLeaveTypes = [...prev.leaveTypes];
+                              newLeaveTypes[index].carryOver = checked === true;
+                              return { ...prev, leaveTypes: newLeaveTypes };
+                            });
+                          }}
+                        />
+                      </td>
+                      <td className="px-4 py-3">
+                        <input
+                          type="number"
+                          value={leaveType.maxCarryOver || 0}
+                          onChange={(e) => {
+                            setConfiguration(prev => {
+                              const newLeaveTypes = [...prev.leaveTypes];
+                              newLeaveTypes[index].maxCarryOver = Number(e.target.value);
+                              return { ...prev, leaveTypes: newLeaveTypes };
+                            });
+                          }}
+                          className="w-24 rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#82154F]/20"
+                        />
+                      </td>
+                      <td className="px-4 py-3">
+                        <Checkbox
+                          checked={leaveType.requiresMedical}
+                          onCheckedChange={(checked) => {
+                            setConfiguration(prev => {
+                              const newLeaveTypes = [...prev.leaveTypes];
+                              newLeaveTypes[index].requiresMedical = checked === true;
+                              return { ...prev, leaveTypes: newLeaveTypes };
+                            });
+                          }}
+                        />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
-          )}
+          </div>
+
+          <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+            <h3 className="mb-4 text-lg font-semibold text-gray-900">Timesheet Configuration</h3>
+            <div className="grid gap-4 md:grid-cols-3">
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-gray-700">Submission Deadline</label>
+                <select
+                  value={configuration.timesheet.submissionDeadline}
+                  onChange={(e) => {
+                    setConfiguration(prev => ({ ...prev, timesheet: { ...prev.timesheet, submissionDeadline: e.target.value } }));
+                  }}
+                  className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#82154F]/20"
+                >
+                  <option>Every Friday</option>
+                  <option>Last day of month</option>
+                  <option>Custom day</option>
+                </select>
+              </div>
+              <div className="flex items-center gap-2 pt-6">
+                <Checkbox
+                  checked={configuration.timesheet.approvalRequired}
+                  onCheckedChange={(checked) => {
+                    setConfiguration(prev => ({ ...prev, timesheet: { ...prev.timesheet, approvalRequired: checked === true } }));
+                  }}
+                />
+                <label className="text-sm font-medium text-gray-700">Approval Required</label>
+              </div>
+              <div className="flex items-center gap-2 pt-6">
+                <Checkbox
+                  checked={configuration.timesheet.overtimeTracking}
+                  onCheckedChange={(checked) => {
+                    setConfiguration(prev => ({ ...prev, timesheet: { ...prev.timesheet, overtimeTracking: checked === true } }));
+                  }}
+                />
+                <label className="text-sm font-medium text-gray-700">Overtime Tracking</label>
+              </div>
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+            <h3 className="mb-4 text-lg font-semibold text-gray-900">Notification Preferences</h3>
+            <div className="grid gap-4 md:grid-cols-2">
+              {Object.entries(configuration.notifications).map(([key, value]) => (
+                <div key={key} className="flex items-center gap-2">
+                  <Checkbox
+                    checked={value as boolean}
+                    onCheckedChange={(checked) => {
+                      setConfiguration(prev => ({ ...prev, notifications: { ...prev.notifications, [key]: checked === true } }));
+                    }}
+                  />
+                  <label className="text-sm font-medium text-gray-700">
+                    {key.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase())}
+                  </label>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+            <h3 className="mb-4 text-lg font-semibold text-gray-900">System Configuration</h3>
+            <div className="grid gap-4 md:grid-cols-3">
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-gray-700">Date Format</label>
+                <select
+                  value={configuration.system.dateFormat}
+                  onChange={(e) => {
+                    setConfiguration(prev => ({ ...prev, system: { ...prev.system, dateFormat: e.target.value } }));
+                  }}
+                  className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#82154F]/20"
+                >
+                  <option>DD/MM/YYYY</option>
+                  <option>MM/DD/YYYY</option>
+                </select>
+              </div>
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-gray-700">Currency</label>
+                <select
+                  value={configuration.system.currency}
+                  onChange={(e) => {
+                    setConfiguration(prev => ({ ...prev, system: { ...prev.system, currency: e.target.value } }));
+                  }}
+                  className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#82154F]/20"
+                >
+                  <option>NGN</option>
+                  <option>USD</option>
+                  <option>EUR</option>
+                </select>
+              </div>
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-gray-700">Timezone</label>
+                <select
+                  value={configuration.system.timezone}
+                  onChange={(e) => {
+                    setConfiguration(prev => ({ ...prev, system: { ...prev.system, timezone: e.target.value } }));
+                  }}
+                  className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#82154F]/20"
+                >
+                  <option>Africa/Lagos</option>
+                  <option>UTC</option>
+                </select>
+              </div>
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-gray-700">Financial Year Start</label>
+                <select
+                  value={configuration.system.financialYearStart}
+                  onChange={(e) => {
+                    setConfiguration(prev => ({ ...prev, system: { ...prev.system, financialYearStart: e.target.value } }));
+                  }}
+                  className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#82154F]/20"
+                >
+                  <option>January</option>
+                  <option>April</option>
+                  <option>July</option>
+                </select>
+              </div>
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-gray-700">ND Approval Threshold (₦)</label>
+                <input
+                  type="number"
+                  value={configuration.system.ndApprovalThreshold}
+                  onChange={(e) => {
+                    setConfiguration(prev => ({ ...prev, system: { ...prev.system, ndApprovalThreshold: Number(e.target.value) } }));
+                  }}
+                  className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#82154F]/20"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="flex justify-end">
+            <Button className="rounded-full bg-[#247833] text-white hover:bg-[#1F682C]" onClick={() => toast.success('Configuration saved successfully')}>
+              <Save className="h-4 w-4" />
+              Save Configuration
+            </Button>
+          </div>
+        </div>
+      )}
         </div>
       </div>
 
@@ -1011,8 +1978,21 @@ export function HRAdministration() {
               <input
                 value={roleForm.name}
                 onChange={(event) => setRoleForm((current) => ({ ...current, name: event.target.value }))}
-                className="h-10 w-full rounded-lg border border-gray-200 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#82154F]/20"
+                disabled={Boolean(editingRoleId && roles.some(r => r.id === editingRoleId && r.system))}
+                className="h-10 w-full rounded-lg border border-gray-200 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#82154F]/20 disabled:bg-gray-100 disabled:cursor-not-allowed"
               />
+            </label>
+            <label className="space-y-1 text-sm">
+              <span className="font-medium text-gray-700">Category</span>
+              <select
+                value={roleForm.category}
+                onChange={(event) => setRoleForm((current) => ({ ...current, category: event.target.value as RoleDefinition['category'] }))}
+                className="h-10 w-full rounded-lg border border-gray-200 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#82154F]/20"
+              >
+                {['PROGRAM', 'FINANCE', 'AUDIT', 'HR', 'ADMIN', 'SUPPORT_STAFF', 'INTERN', 'LEADERSHIP', 'OTHER'].map((cat) => (
+                  <option key={cat} value={cat}>{cat.replace('_', ' ')}</option>
+                ))}
+              </select>
             </label>
             <label className="space-y-1 text-sm">
               <span className="font-medium text-gray-700">Description</span>
@@ -1023,6 +2003,22 @@ export function HRAdministration() {
                 }
                 className="h-10 w-full rounded-lg border border-gray-200 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#82154F]/20"
               />
+            </label>
+          </div>
+          <div className="flex gap-4 mt-4">
+            <label className="flex items-center gap-2 text-sm">
+              <Checkbox
+                checked={roleForm.isApprovalRole}
+                onCheckedChange={(checked) => setRoleForm(current => ({...current, isApprovalRole: checked === true}))}
+              />
+              This role participates in request approval chains
+            </label>
+            <label className="flex items-center gap-2 text-sm">
+              <Checkbox
+                checked={roleForm.canSuperviseInterns}
+                onCheckedChange={(checked) => setRoleForm(current => ({...current, canSuperviseInterns: checked === true}))}
+              />
+              Staff with this role can be assigned as intern supervisors
             </label>
           </div>
           <div className="overflow-x-auto rounded-xl border border-gray-100">
@@ -1064,6 +2060,118 @@ export function HRAdministration() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <Dialog open={deleteRoleModalOpen} onOpenChange={setDeleteRoleModalOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Delete Role</DialogTitle>
+            <DialogDescription>
+              Are you sure you want to delete <strong>{roleToDelete?.name}</strong>?
+              <br />
+              {roleToDelete && assignedUserCount(roleToDelete.name) > 0 && (
+                <span className="text-red-600 font-medium">
+                  {assignedUserCount(roleToDelete.name)} staff member(s) currently have this role. They will be reassigned to Employee (ESS).
+                </span>
+              )}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <label className="space-y-1 text-sm">
+              <span className="font-medium text-gray-700">Type <strong>DELETE</strong> to confirm</span>
+              <input
+                value={deleteConfirmText}
+                onChange={(e) => setDeleteConfirmText(e.target.value)}
+                className="h-10 w-full rounded-lg border border-gray-200 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#82154F]/20"
+                placeholder="DELETE"
+              />
+            </label>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setDeleteRoleModalOpen(false)}>
+              Cancel
+            </Button>
+            <Button 
+              className="bg-[#E1332A] text-white hover:bg-[#C42B22]" 
+              onClick={confirmDeleteRole}
+              disabled={deleteConfirmText !== 'DELETE'}
+            >
+              Delete Role
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={announcementModalOpen} onOpenChange={setAnnouncementModalOpen}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>{editingAnnouncementId ? 'Edit Announcement' : 'Create Announcement'}</DialogTitle>
+            <DialogDescription>
+              Create or edit an announcement for the organization.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <label className="space-y-1 text-sm">
+              <span className="font-medium text-gray-700">Title</span>
+              <input
+                value={announcementForm.title}
+                onChange={(e) => setAnnouncementForm({ ...announcementForm, title: e.target.value })}
+                className="h-10 w-full rounded-lg border border-gray-200 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#82154F]/20"
+                placeholder="Announcement title"
+              />
+            </label>
+            <label className="space-y-1 text-sm">
+              <span className="font-medium text-gray-700">Visibility</span>
+              <select
+                value={announcementForm.visibility}
+                onChange={(e) => setAnnouncementForm({ ...announcementForm, visibility: e.target.value as 'HR' | 'All Staff' })}
+                className="h-10 w-full rounded-lg border border-gray-200 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#82154F]/20"
+              >
+                <option value="All Staff">All Staff</option>
+                <option value="HR">HR Only</option>
+              </select>
+            </label>
+            <label className="space-y-1 text-sm">
+              <span className="font-medium text-gray-700">Content</span>
+              <textarea
+                value={announcementForm.content}
+                onChange={(e) => setAnnouncementForm({ ...announcementForm, content: e.target.value })}
+                rows={5}
+                className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#82154F]/20"
+                placeholder="Announcement content"
+              />
+            </label>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setAnnouncementModalOpen(false)}>
+              Cancel
+            </Button>
+            <Button
+              className="bg-[#247833] text-white hover:bg-[#1F682C]"
+              onClick={() => {
+                if (editingAnnouncementId) {
+                  setAnnouncements((prev) =>
+                    prev.map((a) => (a.id === editingAnnouncementId ? { ...announcementForm, id: editingAnnouncementId } : a))
+                  );
+                } else {
+                  setAnnouncements((prev) => [
+                    {
+                      ...announcementForm,
+                      id: `announcement-${Date.now()}`,
+                      createdAt: new Date().toISOString(),
+                      createdBy: 'HR Admin',
+                    },
+                    ...prev,
+                  ]);
+                }
+                setAnnouncementModalOpen(false);
+                toast.success(`Announcement ${editingAnnouncementId ? 'updated' : 'created'} successfully`);
+              }}
+            >
+              Save Announcement
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </HrPageShell>
   );
 }
@@ -1091,11 +2199,12 @@ function LegacyJobTab({
   jobSubTabs,
   jobSubTab,
   setJobSubTab,
-}: {
-  jobSubTabs: string[];
-  jobSubTab: string;
-  setJobSubTab: (tab: string) => void;
-}) {
+  jobTitles,
+  payGrades,
+  employmentStatuses,
+  jobCategories,
+  salaryComponents,
+}: any) {
   return (
     <div>
       <div className="mb-4 flex items-center gap-1 border-b border-gray-200">
@@ -1133,14 +2242,14 @@ function LegacyJobTab({
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
-                {jobTitles.map((jobTitle) => (
+                {jobTitles.map((jobTitle: any) => (
                   <tr key={jobTitle.id} className="group hover:bg-gray-50">
                     <td className="px-4 py-3 text-sm font-medium text-gray-900">{jobTitle.title}</td>
                     <td className="px-4 py-3 text-sm text-gray-600">{jobTitle.description}</td>
                     <td className="px-4 py-3 text-sm text-gray-600">{jobTitle.payGrade}</td>
                     <td className="px-4 py-3 text-sm text-gray-600">{jobTitle.specification}</td>
                     <td className="px-4 py-3">
-                      <div className="flex items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100">
+                      <div className="flex items-center gap-1 opacity-100 transition-opacity md:opacity-0 md:group-hover:opacity-100">
                         <button className="rounded p-1 hover:bg-gray-100">
                           <Pencil className="h-4 w-4 text-gray-500" />
                         </button>
@@ -1158,27 +2267,172 @@ function LegacyJobTab({
       )}
 
       {jobSubTab === 'Manage Pay Grades' && (
-        <div className="overflow-x-auto rounded-xl border border-gray-100 bg-white shadow-sm">
-          <table className="w-full min-w-[640px]">
-            <thead className="bg-gray-50">
-              <tr className="border-b border-gray-200">
-                <TableHead>Name</TableHead>
-                <TableHead>Currency</TableHead>
-                <TableHead>Minimum Salary</TableHead>
-                <TableHead>Maximum Salary</TableHead>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100">
-              {payGrades.map((payGrade) => (
-                <tr key={payGrade.id} className="hover:bg-gray-50">
-                  <td className="px-4 py-3 text-sm font-medium text-gray-900">{payGrade.name}</td>
-                  <td className="px-4 py-3 text-sm text-gray-600">{payGrade.currency}</td>
-                  <td className="px-4 py-3 text-sm text-gray-600">${payGrade.minSalary.toLocaleString()}</td>
-                  <td className="px-4 py-3 text-sm text-gray-600">${payGrade.maxSalary.toLocaleString()}</td>
+        <div>
+          <div className="mb-4 flex justify-end">
+            <Button className="rounded-full bg-[#247833] text-white hover:bg-[#1F682C]">
+              <Plus className="h-4 w-4" />
+              Add
+            </Button>
+          </div>
+          <div className="overflow-x-auto rounded-xl border border-gray-100 bg-white shadow-sm">
+            <table className="w-full min-w-[760px]">
+              <thead className="bg-gray-50">
+                <tr className="border-b border-gray-200">
+                  <TableHead>Name</TableHead>
+                  <TableHead>Level</TableHead>
+                  <TableHead>Currency</TableHead>
+                  <TableHead>Minimum Salary</TableHead>
+                  <TableHead>Maximum Salary</TableHead>
+                  <TableHead>Actions</TableHead>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-gray-100">
+                {payGrades.map((payGrade: any) => (
+                  <tr key={payGrade.id} className="hover:bg-gray-50">
+                    <td className="px-4 py-3 text-sm font-medium text-gray-900">{payGrade.name}</td>
+                    <td className="px-4 py-3 text-sm text-gray-600">{payGrade.level}</td>
+                    <td className="px-4 py-3 text-sm text-gray-600">{payGrade.currency}</td>
+                    <td className="px-4 py-3 text-sm text-gray-600">₦{payGrade.minSalary.toLocaleString()}</td>
+                    <td className="px-4 py-3 text-sm text-gray-600">₦{payGrade.maxSalary.toLocaleString()}</td>
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-1">
+                        <button className="rounded p-1 hover:bg-gray-100">
+                          <Pencil className="h-4 w-4 text-gray-500" />
+                        </button>
+                        <button className="rounded p-1 hover:bg-gray-100">
+                          <Trash2 className="h-4 w-4 text-[#E1332A]" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {jobSubTab === 'Manage Employment Status' && (
+        <div>
+          <div className="mb-4 flex justify-end">
+            <Button className="rounded-full bg-[#247833] text-white hover:bg-[#1F682C]">
+              <Plus className="h-4 w-4" />
+              Add
+            </Button>
+          </div>
+          <div className="overflow-x-auto rounded-xl border border-gray-100 bg-white shadow-sm">
+            <table className="w-full min-w-[640px]">
+              <thead className="bg-gray-50">
+                <tr className="border-b border-gray-200">
+                  <TableHead>Status Name</TableHead>
+                  <TableHead>Description</TableHead>
+                  <TableHead>Actions</TableHead>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-100">
+                {employmentStatuses.map((status: any) => (
+                  <tr key={status.id} className="hover:bg-gray-50">
+                    <td className="px-4 py-3 text-sm font-medium text-gray-900">{status.name}</td>
+                    <td className="px-4 py-3 text-sm text-gray-600">{status.description}</td>
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-1">
+                        <button className="rounded p-1 hover:bg-gray-100">
+                          <Pencil className="h-4 w-4 text-gray-500" />
+                        </button>
+                        <button className="rounded p-1 hover:bg-gray-100">
+                          <Trash2 className="h-4 w-4 text-[#E1332A]" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {jobSubTab === 'Manage Job Categories' && (
+        <div>
+          <div className="mb-4 flex justify-end">
+            <Button className="rounded-full bg-[#247833] text-white hover:bg-[#1F682C]">
+              <Plus className="h-4 w-4" />
+              Add
+            </Button>
+          </div>
+          <div className="overflow-x-auto rounded-xl border border-gray-100 bg-white shadow-sm">
+            <table className="w-full min-w-[760px]">
+              <thead className="bg-gray-50">
+                <tr className="border-b border-gray-200">
+                  <TableHead>Category Name</TableHead>
+                  <TableHead>Description</TableHead>
+                  <TableHead>No. of Job Titles</TableHead>
+                  <TableHead>Actions</TableHead>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-100">
+                {jobCategories.map((category: any) => (
+                  <tr key={category.id} className="hover:bg-gray-50">
+                    <td className="px-4 py-3 text-sm font-medium text-gray-900">{category.name}</td>
+                    <td className="px-4 py-3 text-sm text-gray-600">{category.description}</td>
+                    <td className="px-4 py-3 text-sm text-gray-600">{jobTitles.filter((jt: any) => jt.specification === category.name).length}</td>
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-1">
+                        <button className="rounded p-1 hover:bg-gray-100">
+                          <Pencil className="h-4 w-4 text-gray-500" />
+                        </button>
+                        <button className="rounded p-1 hover:bg-gray-100">
+                          <Trash2 className="h-4 w-4 text-[#E1332A]" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {jobSubTab === 'Manage Salary Components' && (
+        <div>
+          <div className="mb-4 flex justify-end">
+            <Button className="rounded-full bg-[#247833] text-white hover:bg-[#1F682C]">
+              <Plus className="h-4 w-4" />
+              Add
+            </Button>
+          </div>
+          <div className="overflow-x-auto rounded-xl border border-gray-100 bg-white shadow-sm">
+            <table className="w-full min-w-[760px]">
+              <thead className="bg-gray-50">
+                <tr className="border-b border-gray-200">
+                  <TableHead>Component Name</TableHead>
+                  <TableHead>Type</TableHead>
+                  <TableHead>Description</TableHead>
+                  <TableHead>Actions</TableHead>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-100">
+                {salaryComponents.map((component: any) => (
+                  <tr key={component.id} className="hover:bg-gray-50">
+                    <td className="px-4 py-3 text-sm font-medium text-gray-900">{component.name}</td>
+                    <td className="px-4 py-3 text-sm text-gray-600">{component.type}</td>
+                    <td className="px-4 py-3 text-sm text-gray-600">{component.description}</td>
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-1">
+                        <button className="rounded p-1 hover:bg-gray-100">
+                          <Pencil className="h-4 w-4 text-gray-500" />
+                        </button>
+                        <button className="rounded p-1 hover:bg-gray-100">
+                          <Trash2 className="h-4 w-4 text-[#E1332A]" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
     </div>
@@ -1190,12 +2444,10 @@ function LegacyOrganizationTab({
   orgSubTabs,
   orgSubTab,
   setOrgSubTab,
-}: {
-  appName: string;
-  orgSubTabs: string[];
-  orgSubTab: string;
-  setOrgSubTab: (tab: string) => void;
-}) {
+  locations,
+  costCenters,
+  staffUsers,
+}: any) {
   return (
     <div>
       <div className="mb-4 flex items-center gap-1 border-b border-gray-200">
@@ -1236,29 +2488,109 @@ function LegacyOrganizationTab({
       )}
 
       {orgSubTab === 'Locations' && (
-        <div className="overflow-x-auto rounded-xl border border-gray-100 bg-white shadow-sm">
-          <table className="w-full min-w-[760px]">
-            <thead className="bg-gray-50">
-              <tr className="border-b border-gray-200">
-                <TableHead>Name</TableHead>
-                <TableHead>City</TableHead>
-                <TableHead>Country</TableHead>
-                <TableHead>Phone</TableHead>
-                <TableHead>No of Employees</TableHead>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100">
-              {locations.map((location) => (
-                <tr key={location.id} className="hover:bg-gray-50">
-                  <td className="px-4 py-3 text-sm font-medium text-gray-900">{location.name}</td>
-                  <td className="px-4 py-3 text-sm text-gray-600">{location.city}</td>
-                  <td className="px-4 py-3 text-sm text-gray-600">{location.country}</td>
-                  <td className="px-4 py-3 text-sm text-gray-600">{location.phone}</td>
-                  <td className="px-4 py-3 text-sm text-gray-600">{location.employeeCount}</td>
+        <div>
+          <div className="mb-4 flex justify-end">
+            <Button className="rounded-full bg-[#247833] text-white hover:bg-[#1F682C]">
+              <Plus className="h-4 w-4" />
+              Add
+            </Button>
+          </div>
+          <div className="overflow-x-auto rounded-xl border border-gray-100 bg-white shadow-sm">
+            <table className="w-full min-w-[760px]">
+              <thead className="bg-gray-50">
+                <tr className="border-b border-gray-200">
+                  <TableHead>Name</TableHead>
+                  <TableHead>Type</TableHead>
+                  <TableHead>City</TableHead>
+                  <TableHead>State</TableHead>
+                  <TableHead>Country</TableHead>
+                  <TableHead>Phone</TableHead>
+                  <TableHead>No of Employees</TableHead>
+                  <TableHead>Actions</TableHead>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-gray-100">
+                {locations.map((location: any) => (
+                  <tr key={location.id} className="hover:bg-gray-50">
+                    <td className="px-4 py-3 text-sm font-medium text-gray-900">{location.name}</td>
+                    <td className="px-4 py-3 text-sm text-gray-600">{location.type}</td>
+                    <td className="px-4 py-3 text-sm text-gray-600">{location.city}</td>
+                    <td className="px-4 py-3 text-sm text-gray-600">{location.state}</td>
+                    <td className="px-4 py-3 text-sm text-gray-600">{location.country}</td>
+                    <td className="px-4 py-3 text-sm text-gray-600">{location.phone}</td>
+                    <td className="px-4 py-3 text-sm text-gray-600">{staffUsers.length}</td>
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-1">
+                        <button className="rounded p-1 hover:bg-gray-100">
+                          <Pencil className="h-4 w-4 text-gray-500" />
+                        </button>
+                        <button className="rounded p-1 hover:bg-gray-100">
+                          <Trash2 className="h-4 w-4 text-[#E1332A]" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {orgSubTab === 'Structure' && (
+        <div className="rounded-xl border border-gray-100 bg-white p-6 shadow-sm">
+          <h3 className="mb-4 text-lg font-semibold text-gray-900">Organization Structure</h3>
+          <p className="text-sm text-gray-500">Interactive org chart will be implemented here</p>
+        </div>
+      )}
+
+      {orgSubTab === 'Cost Centers' && (
+        <div>
+          <div className="mb-4 flex justify-end">
+            <Button className="rounded-full bg-[#247833] text-white hover:bg-[#1F682C]">
+              <Plus className="h-4 w-4" />
+              Add
+            </Button>
+          </div>
+          <div className="overflow-x-auto rounded-xl border border-gray-100 bg-white shadow-sm">
+            <table className="w-full min-w-[800px]">
+              <thead className="bg-gray-50">
+                <tr className="border-b border-gray-200">
+                  <TableHead>Cost Center Name</TableHead>
+                  <TableHead>Code</TableHead>
+                  <TableHead>Budget (₦)</TableHead>
+                  <TableHead>Actual Spend (₦)</TableHead>
+                  <TableHead>Variance</TableHead>
+                  <TableHead>Department</TableHead>
+                  <TableHead>Actions</TableHead>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-100">
+                {costCenters.map((cc: any) => (
+                  <tr key={cc.id} className="hover:bg-gray-50">
+                    <td className="px-4 py-3 text-sm font-medium text-gray-900">{cc.name}</td>
+                    <td className="px-4 py-3 text-sm text-gray-600">{cc.code}</td>
+                    <td className="px-4 py-3 text-sm text-gray-600">₦{cc.budget.toLocaleString()}</td>
+                    <td className="px-4 py-3 text-sm text-gray-600">₦{cc.actualSpend.toLocaleString()}</td>
+                    <td className={`px-4 py-3 text-sm font-medium ${cc.budget - cc.actualSpend >= 0 ? 'text-[#247833]' : 'text-[#E1332A]'}`}>
+                      ₦{(cc.budget - cc.actualSpend).toLocaleString()}
+                    </td>
+                    <td className="px-4 py-3 text-sm text-gray-600">{cc.department}</td>
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-1">
+                        <button className="rounded p-1 hover:bg-gray-100">
+                          <Pencil className="h-4 w-4 text-gray-500" />
+                        </button>
+                        <button className="rounded p-1 hover:bg-gray-100">
+                          <Trash2 className="h-4 w-4 text-[#E1332A]" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
     </div>

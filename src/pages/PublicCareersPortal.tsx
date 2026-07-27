@@ -14,7 +14,6 @@ import {
   ArrowLeft,
   Calendar,
   Star,
-  Globe,
   X,
   Menu,
   MessageSquare,
@@ -294,7 +293,7 @@ export function PublicCareersPortal() {
                         <MapPin className="w-3.5 h-3.5 text-slate-400" /> {v.dutyStation}
                       </div>
                       <div className="flex items-center gap-2">
-                        <Building2 className="w-3.5 h-3.5 text-slate-400" /> {v.contractType}
+                        <Building2 className="w-3.5 h-3.5 text-slate-400" /> {v.employmentType}
                       </div>
                       <div className="flex items-center gap-2">
                         <Calendar className="w-3.5 h-3.5 text-slate-400" /> Closes: {v.dates.closingDate}
@@ -555,7 +554,7 @@ export function PublicCareersPortal() {
 
               <div className="grid grid-cols-2 gap-3 text-xs text-slate-600 bg-slate-50 p-4 rounded-2xl">
                 <div className="flex items-center gap-2"><MapPin className="w-4 h-4 text-slate-400" />{selectedVacancy.dutyStation}</div>
-                <div className="flex items-center gap-2"><Building2 className="w-4 h-4 text-slate-400" />{selectedVacancy.contractType}</div>
+                <div className="flex items-center gap-2"><Building2 className="w-4 h-4 text-slate-400" />{selectedVacancy.employmentType}</div>
                 <div className="flex items-center gap-2"><Calendar className="w-4 h-4 text-slate-400" />Closes: {selectedVacancy.dates.closingDate}</div>
                 <div className="flex items-center gap-2 font-semibold" style={{ color: primary }}>
                   {selectedVacancy.salary.min.toLocaleString()} – {selectedVacancy.salary.max.toLocaleString()} {selectedVacancy.salary.currency}
@@ -736,13 +735,13 @@ export function PublicCareersPortal() {
                 {formStep === 3 && (
                   <div className="space-y-5">
                     <h2 className="text-xl font-extrabold text-slate-900">Screening Questions</h2>
-                    {(selectedVacancy.screeningQuestions ?? []).length > 0 ? (
-                      selectedVacancy.screeningQuestions?.map((q, idx) => (
+                    {(selectedVacancy.config.screeningQuestions ?? []).length > 0 ? (
+                      selectedVacancy.config.screeningQuestions?.map((q: any, idx: number) => (
                         <div key={q.id}>
                           <label className="text-xs font-bold text-slate-700 block mb-1.5">
-                            {idx + 1}. {q.question} {q.required && <span className="text-red-500">*</span>}
+                            {idx + 1}. {q.questionText} {q.required && <span className="text-red-500">*</span>}
                           </label>
-                          {q.type === 'select' ? (
+                          {q.type === 'yes_no' || q.options ? (
                             <select
                               required={q.required}
                               className={inputCls}
@@ -750,7 +749,7 @@ export function PublicCareersPortal() {
                               onChange={(e) => setScreeningAnswers({ ...screeningAnswers, [q.id]: e.target.value })}
                             >
                               <option value="">— Select —</option>
-                              {(q.options ?? []).map((opt) => <option key={opt} value={opt}>{opt}</option>)}
+                              {(q.options ?? []).map((opt: string) => <option key={opt} value={opt}>{opt}</option>)}
                             </select>
                           ) : (
                             <textarea

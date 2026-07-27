@@ -1,11 +1,12 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { HrPageShell } from '@/components/layout/HrPageShell';
 import { currentUser } from '@/data/employees';
-import { leaveRequests } from '@/data/leave';
 import { goals } from '@/data/goals';
 import { Calendar, Clock, Settings, ChevronLeft, MapPin, Phone, Mail, Save } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useLeaveStore } from '@/stores/useLeaveStore';
+import { leaveTypesConfig } from '@/data/leave';
 
 export function MyInfo() {
   const navigate = useNavigate();
@@ -14,7 +15,9 @@ export function MyInfo() {
   const tabs = ['Profile', 'Personal Details', 'Job'];
   const moreTabs = ['Contact Details', 'Emergency Contacts', 'Dependents', 'Immigration', 'Salary', 'Tax Exemptions', 'Report To', 'Qualifications', 'Memberships'];
 
-  const myLeaves = leaveRequests.filter(lr => lr.employeeId === currentUser.id);
+  const v = useLeaveStore(s => s.version);
+  const myLeaves = useMemo(() => useLeaveStore.getState().getEmployeeLeaveRequests(currentUser.id), [v]);
+  const myBalances = useMemo(() => useLeaveStore.getState().getEmployeeLeaveBalances(currentUser.id), [v]);
   const myGoals = goals.filter(g => g.owner === `${currentUser.firstName} ${currentUser.lastName}`).slice(0, 3);
 
   return (
@@ -114,21 +117,27 @@ export function MyInfo() {
                 <div>
                   <div className="flex items-center justify-between mb-3">
                     <h4 className="font-semibold text-gray-900 flex items-center gap-2">
-                      <Calendar className="w-4 h-4 text-gray-500" /> Leave Balance
+                      <Calendar className="w-4 h-4 text-gray-500" /> Leave Balance — {new Date().getFullYear()}
                     </h4>
                     <Settings className="w-4 h-4 text-gray-400" />
                   </div>
-                  <p className="text-sm text-gray-500 mb-3">December 2025</p>
-                  <div className="space-y-2">
-                    {myLeaves.slice(0, 3).map(leave => (
-                      <div key={leave.id} className="flex items-center justify-between text-sm">
-                        <span className="text-gray-700">{leave.leaveType}</span>
-                        <span className={cn(
-                          'px-2 py-0.5 rounded-full text-xs',
-                          leave.status === 'Approved' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'
-                        )}>{leave.status}</span>
-                      </div>
-                    ))}
+                  <div className="space-y-3">
+                    {myBalances.slice(0, 4).map(b => {
+                      const lt = useLeaveStore.getState().getLeaveTypeById(b.leaveTypeId);
+                      const conf = (leaveTypesConfig as Record<string, { color: string; icon: string; days: number }>)[lt?.name || ''] || { color: '#6366f1', icon: '📅', days: 10 };
+                      return (
+                        <div key={b.id}>
+                          <div className="flex items-center justify-between mb-1">
+                            <span className="text-sm font-semibold text-gray-700 flex items-center gap-1.5"><span>{conf.icon}</span>{lt?.name}</span>
+                            <span className="text-xs text-gray-500 font-medium">{b.used}/{b.entitlement}d · {b.remaining} left</span>
+                          </div>
+                          <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
+                            <div className="h-full rounded-full transition-all" style={{ width: `${b.entitlement > 0 ? Math.min(100, ((b.used + b.pending) / b.entitlement) * 100) : 0}%`, backgroundColor: conf.color }} />
+                          </div>
+                        </div>
+                      );
+                    })}
+                    {myBalances.length === 0 && <p className="text-sm text-gray-400 italic">No balances loaded</p>}
                   </div>
                 </div>
 
@@ -136,21 +145,31 @@ export function MyInfo() {
                 <div>
                   <div className="flex items-center justify-between mb-3">
                     <h4 className="font-semibold text-gray-900 flex items-center gap-2">
-                      <Calendar className="w-4 h-4 text-gray-500" /> Leave List
+                      <Calendar className="w-4 h-4 text-gray-500" /> Recent Leave
                     </h4>
                     <Settings className="w-4 h-4 text-gray-400" />
                   </div>
                   <div className="space-y-2">
-                    {myLeaves.map(leave => (
-                      <div key={leave.id} className="flex items-center justify-between text-sm">
-                        <span className="text-gray-700">{leave.leaveType}</span>
-                        <span className="text-gray-500">{leave.fromDate} - {leave.toDate}</span>
-                        <span className={cn(
-                          'px-2 py-0.5 rounded-full text-xs',
-                          leave.status === 'Approved' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'
-                        )}>{leave.status}</span>
-                      </div>
-                    ))}
+                    {myLeaves.slice(0, 5).map(leave => {
+                      const badgeColor =
+                        leave.status === 'Approved' ? 'bg-green-100 text-green-700' :
+                        leave.status === 'Pending Approval' ? 'bg-amber-100 text-amber-700' :
+                        leave.status === 'Scheduled' ? 'bg-blue-100 text-blue-700' :
+                        leave.status === 'Taken' ? 'bg-gray-200 text-gray-700' :
+                        leave.status === 'Rejected' ? 'bg-red-100 text-red-700' :
+                        leave.status === 'Cancelled' ? 'bg-gray-100 text-gray-500 line-through' :
+                        'bg-yellow-100 text-yellow-700';
+                      return (
+                        <div key={leave.id} className="flex items-center justify-between text-sm">
+                          <div className="min-w-0">
+                            <span className="text-gray-700 font-medium">{leave.leaveType}</span>
+                            <p className="text-xs text-gray-500 truncate">{leave.fromDate} → {leave.toDate}</p>
+                          </div>
+                          <span className={cn('px-2 py-0.5 rounded-full text-xs font-semibold shrink-0 ml-2', badgeColor)}>{leave.status}</span>
+                        </div>
+                      );
+                    })}
+                    {myLeaves.length === 0 && <p className="text-sm text-gray-400 italic">No leave records yet</p>}
                   </div>
                 </div>
 

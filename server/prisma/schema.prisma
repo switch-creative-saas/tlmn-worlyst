@@ -12,6 +12,13 @@ model User {
   email             String             @unique
   name              String
   role              String
+  supervisorId      String?
+  supervisor        User?              @relation("InternSupervisor", fields: [supervisorId], references: [id])
+  interns           User[]             @relation("InternSupervisor")
+  internshipStart   DateTime?
+  internshipEnd     DateTime?
+  internshipType    String?
+  isIntern          Boolean            @default(false)
   createdAt         DateTime           @default(now())
   attendanceRecords AttendanceRecord[]
   safeguardingReports SafeguardingReport[]
@@ -21,6 +28,21 @@ model User {
   hostedVisitors   Visitor[]             @relation("VisitorHost")
   loggedVisitors   Visitor[]             @relation("VisitorLogger")
   passwordResetTokens PasswordResetToken[]
+  timesheets        Timesheet[]
+  approvedTimesheets Timesheet[]        @relation("TimesheetApprover")
+}
+
+model Role {
+  id               String   @id @default(cuid())
+  name             String   @unique
+  category         String
+  description      String?
+  permissions      Json?
+  isApprovalRole   Boolean  @default(false)
+  canSuperviseInterns Boolean @default(false)
+  isSystemRole     Boolean  @default(false)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
 }
 
 model Program {
@@ -42,13 +64,15 @@ model Program {
 }
 
 model Project {
-  id         String  @id @default(cuid())
+  id         String   @id @default(cuid())
   programId  String
-  program    Program @relation(fields: [programId], references: [id])
+  program    Program  @relation(fields: [programId], references: [id])
+  thematicId String?
+  thematic   Thematic? @relation(fields: [thematicId], references: [id])
   name       String
   status     String
   budget     Float
-  indicators Int     @default(0)
+  indicators Int      @default(0)
 }
 
 model Activity {
@@ -283,3 +307,126 @@ model PasswordResetToken {
   @@index([userId])
   @@index([expiresAt])
 }
+
+model Thematic {
+  id          String      @id @default(cuid())
+  name        String
+  description String?
+  projects    Project[]
+  logframes   Logframe[]
+  createdAt   DateTime    @default(now())
+}
+
+model Logframe {
+  id               String          @id @default(cuid())
+  year             Int
+  projectName      String
+  thematicId       String
+  thematic         Thematic        @relation(fields: [thematicId], references: [id])
+  officerId        String
+  officer          User            @relation(fields: [officerId], references: [id])
+  donor            String?
+  notes            String?
+  fileUrl          String?
+  overallProgress  Float           @default(0)
+  status           String          @default("Active")
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+  items            LogframeItem[]
+
+  @@index([officerId, year])
+  @@index([thematicId])
+}
+
+model LogframeItem {
+  id                 String   @id @default(cuid())
+  logframeId         String
+  logframe           Logframe @relation(fields: [logframeId], references: [id])
+  level              String   // "Goal" | "Outcome" | "Output" | "Activity"
+  code               String   // e.g. "O1.1.2"
+  parentCode         String?  // links to parent item
+  description        String
+  indicator          String?
+  baseline           String?
+  annualTarget       Float?
+  q1Target           Float?
+  q2Target           Float?
+  q3Target           Float?
+  q4Target           Float?
+  q1Actual           Float?   @default(0)
+  q2Actual           Float?   @default(0)
+  q3Actual           Float?   @default(0)
+  q4Actual           Float?   @default(0)
+  cumulativeActual   Float?   @default(0)
+  percentAchievement Float?   @default(0)
+  mov                String?  // Means of Verification
+  assumptions        String?
+  responsiblePerson  String?
+  status             String   @default("Not Started")
+  notes              String?
+  updatedAt          DateTime @updatedAt
+
+  @@index([logframeId])
+  @@index([parentCode])
+}
+
+model Timesheet {
+  id              String            @id @default(cuid())
+  employeeId      String
+  employee        User              @relation(fields: [employeeId], references: [id])
+  weekStart       DateTime
+  weekEnd         DateTime
+  status          String            @default("DRAFT")
+  totalHours      Float             @default(0)
+  regularHours    Float             @default(0)
+  overtimeHours   Float             @default(0)
+  leaveHours      Float             @default(0)
+  submittedAt     DateTime?
+  approvedById    String?
+  approvedBy      User?             @relation("TimesheetApprover", fields: [approvedById], references: [id])
+  approvedAt      DateTime?
+  rejectionReason String?
+  entries         TimesheetEntry[]
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  @@unique([employeeId, weekStart])
+  @@index([employeeId, status])
+  @@index([status, weekStart])
+}
+
+model TimesheetEntry {
+  id          String     @id @default(cuid())
+  timesheetId String
+  timesheet   Timesheet  @relation(fields: [timesheetId], references: [id])
+  dayOfWeek   String
+  date        DateTime
+  projectId   String?
+  project     Project?   @relation(fields: [projectId], references: [id])
+  projectName String?
+  activity    String
+  hours       Float
+  notes       String?
+  isOvertime  Boolean    @default(false)
+  createdAt   DateTime   @default(now())
+
+  @@index([timesheetId])
+  @@index([dayOfWeek])
+}
+
+model TimesheetConfig {
+  id                    String   @id @default(cuid())
+  standardHoursPerDay   Float    @default(8)
+  standardHoursPerWeek  Float    @default(40)
+  overtimeThreshold     Float    @default(40)
+  doubleTimeThreshold   Float    @default(48)
+  submissionDeadline    String   @default("FRIDAY_5PM")
+  requireApproval       Boolean  @default(true)
+  autoApproveAfterDays  Int      @default(5)
+  allowRecall           Boolean  @default(true)
+  trackOvertime         Boolean  @default(true)
+  overtimeRateMult      Float    @default(1.5)
+  requireOvertimeApproval Boolean @default(true)
+  updatedAt             DateTime @updatedAt
+}
+

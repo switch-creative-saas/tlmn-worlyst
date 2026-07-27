@@ -42,6 +42,7 @@ export function QRCameraScanner({ onScanSuccess, onScanError, isActive }: QRCame
   const scannerRef = useRef<Html5Qrcode | null>(null);
   /** Guards against duplicate events that fire within the debounce window */
   const isScanningRef = useRef(false);
+  const lastScannedRef = useRef<string>('');
 
   const [cameraState, setCameraState] = useState<CameraState>('idle');
   const [availableCameras, setAvailableCameras] = useState<CameraDevice[]>([]);
@@ -81,9 +82,6 @@ export function QRCameraScanner({ onScanSuccess, onScanError, isActive }: QRCame
     isScanningRef.current = false;
     setCameraState((prev) => (prev === 'active' || prev === 'requesting' ? 'idle' : prev));
   }, []);
-
-  const isScanningRef = useRef(false);
-  const lastScannedRef = useRef<string>('');
 
   const startScanner = useCallback(
     async (cameraId: string) => {

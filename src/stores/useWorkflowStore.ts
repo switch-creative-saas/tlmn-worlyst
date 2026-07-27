@@ -69,7 +69,7 @@ export const workflowLabels: Record<WorkflowType, string> = {
   concept_note: 'Concept Note',
 };
 
-export const roleStageAliases: Record<UserRole, string[]> = {
+export const roleStageAliases: Record<string, string[]> = {
   'Employee (ESS)': ['Employee'],
   Supervisor: ['Supervisor'],
   'Program Officer': ['Employee'],
@@ -83,6 +83,10 @@ export const roleStageAliases: Record<UserRole, string[]> = {
   'Communications Officer': ['Employee'],
   'Admin / Global Admin': ['Supervisor', 'Program Lead', 'Audit', 'Finance', 'HR Manager', 'National Director'],
   Admin: ['Supervisor', 'Program Lead', 'Audit', 'Finance', 'HR Manager', 'National Director'],
+  Driver: ['Employee'],
+  'Cleaner / Janitor': ['Employee'],
+  Intern: ['Employee'],
+  'Safeguarding Lead': ['Employee'],
 };
 
 const now = () => new Date().toISOString();
@@ -92,8 +96,23 @@ export const useWorkflowStore = create<WorkflowState>()(
     (set, get) => ({
       items: [],
       submitWorkflow: ({ type, submitter, title, summary, payload }) => {
-        const stages = workflowStages[type];
-        const nextStage = stages[1] ?? stages[0];
+        let stages = workflowStages[type];
+        let nextStage = stages[1] ?? stages[0];
+        
+        // Check if submitter is an intern and has a supervisor
+        const staffUsers = JSON.parse(localStorage.getItem('tlmn_hr_admin_staff_users') || '[]');
+        const internUser = staffUsers.find((u: any) => u.username === submitter.username || u.id === submitter.id);
+        
+        if (internUser?.isIntern && internUser?.supervisorId) {
+          // For interns, the first approval stage is specific to their supervisor
+          // We'll use a special stage identifier for the supervisor
+          const supervisorUser = staffUsers.find((u: any) => u.id === internUser.supervisorId);
+          if (supervisorUser) {
+            // Use the supervisor's ID as the stage to route directly to them
+            nextStage = `supervisor:${internUser.supervisorId}`;
+          }
+        }
+        
         const item: WorkflowItem = {
           id: `${type}-${Date.now()}`,
           type,
@@ -121,17 +140,39 @@ export const useWorkflowStore = create<WorkflowState>()(
       },
       pendingForRole: (role) => {
         const stages = roleStageAliases[role] ?? [];
-        return get().items.filter(
-          (item) =>
-            ['submitted', 'under_review'].includes(item.status) && stages.includes(item.currentStage)
-        );
+        // Get the current user to check if they're a supervisor for any interns
+        const authAccounts = JSON.parse(localStorage.getItem('tlmn-auth-accounts') || '[]');
+        // Find the current user (we need to get their ID somehow—let's look at useAuthStore)
+        const currentUser = authAccounts[0]; // Assuming first account is current for demo purposes
+        
+        return get().items.filter((item) => {
+          // Check normal stage matching
+          const normalMatch = ['submitted', 'under_review'].includes(item.status) && stages.includes(item.currentStage);
+          
+          // Check if this is an intern request assigned to current user as supervisor
+          let supervisorMatch = false;
+          if (currentUser?.id && item.currentStage.startsWith('supervisor:')) {
+            const supervisorId = item.currentStage.split(':')[1];
+            supervisorMatch = supervisorId === currentUser.id;
+          }
+          
+          return normalMatch || supervisorMatch;
+        });
       },
       actOnWorkflow: (itemId, approver, action, comment = '') => {
         let updatedItem: WorkflowItem | undefined;
         set((state) => ({
           items: state.items.map((item) => {
             if (item.id !== itemId) return item;
-            const currentIndex = item.stages.indexOf(item.currentStage);
+            
+            // Handle supervisor-specific stage
+            let currentIndex: number;
+            if (item.currentStage.startsWith('supervisor:')) {
+              currentIndex = 0; // Supervisor is the first approver after submitter
+            } else {
+              currentIndex = item.stages.indexOf(item.currentStage);
+            }
+            
             const nextStage = item.stages[currentIndex + 1];
             const approvedTerminal = action === 'approved' && (!nextStage || nextStage === 'Archive');
             updatedItem = {

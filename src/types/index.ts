@@ -110,25 +110,108 @@ export interface AttendanceSheet {
   status: 'Submitted' | 'Not Submitted' | 'Approved' | 'Rejected';
 }
 
+export type TimesheetStatus = 'DRAFT' | 'SUBMITTED' | 'APPROVED' | 'REJECTED' | 'NOT_SUBMITTED';
+
+export interface TimesheetEntryV2 {
+  id: string;
+  timesheetId: string;
+  dayOfWeek: 'MON' | 'TUE' | 'WED' | 'THU' | 'FRI' | 'SAT' | 'SUN';
+  date: string;
+  projectId?: string;
+  projectName?: string;
+  activity: string;
+  hours: number;
+  notes?: string;
+  isOvertime: boolean;
+}
+
+export interface TimesheetV2 {
+  id: string;
+  employeeId: string;
+  employeeName: string;
+  supervisorId?: string;
+  supervisorName?: string;
+  department?: string;
+  weekStart: string;
+  weekEnd: string;
+  status: TimesheetStatus;
+  totalHours: number;
+  regularHours: number;
+  overtimeHours: number;
+  doubleTimeHours?: number;
+  leaveHours: number;
+  submittedAt?: string;
+  approvedById?: string;
+  approvedByName?: string;
+  approvedAt?: string;
+  rejectionReason?: string;
+  entries: TimesheetEntryV2[];
+  createdAt: string;
+  updatedAt: string;
+  lastDraftSavedAt?: string;
+}
+
+// Backward-compatible legacy type aliases for old code (data exports, common.ts etc)
 export interface Timesheet {
   id: string;
   employeeId: string;
   employeeName: string;
   period: string;
-  status: 'Submitted' | 'Not Submitted' | 'Approved';
-  entries: TimesheetEntry[];
+  status: string;
+  entries: any[];
+}
+export interface TimesheetEntry {
+  id?: string;
+  day?: string;
+  date?: string;
+  project?: string;
+  activity?: string;
+  hours?: number;
+  notes?: string;
 }
 
-export interface TimesheetEntry {
+export interface TimesheetConfigModel {
+  standardHoursPerDay: number;
+  standardHoursPerWeek: number;
+  overtimeThreshold: number;
+  doubleTimeThreshold: number;
+  submissionDeadline: 'FRIDAY_5PM' | 'SUNDAY_MIDNIGHT' | 'MONDAY_9AM';
+  requireApproval: boolean;
+  autoApproveAfterDays: number;
+  allowRecall: boolean;
+  trackOvertime: boolean;
+  overtimeRateMult: number;
+  requireOvertimeApproval: boolean;
+}
+
+export interface TimesheetUtilizationRow {
+  employeeId: string;
+  employeeName: string;
+  department: string;
+  totalHours: number;
+  expectedHours: number;
+  utilizationPct: number;
+}
+
+export interface TimesheetActivityRow {
+  activity: string;
+  totalHours: number;
+  staffCount: number;
+  pctOfTotal: number;
+}
+
+export interface ProjectTimesheetSummary {
   projectName: string;
-  activityName: string;
-  mon: number;
-  tue: number;
-  wed: number;
-  thu: number;
-  fri: number;
-  sat: number;
-  sun: number;
+  totalHours: number;
+}
+
+export interface TimesheetSummary {
+  totalStaff: number;
+  submitted: number;
+  approved: number;
+  notSubmitted: number;
+  rejected: number;
+  draft: number;
 }
 
 export interface NewsItem {

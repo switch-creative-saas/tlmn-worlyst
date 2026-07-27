@@ -1,14 +1,69 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { HrPageShell } from '@/components/layout/HrPageShell';
 import { goals } from '@/data/goals';
-import { Search, Filter, Settings, Plus, FileText, Download, Target, Users } from 'lucide-react';
+import { Search, Filter, Settings, Plus, FileText, Download, Target, Users, Eye } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Progress } from '@/components/ui/progress';
+
+interface LogframeItem {
+  id: string;
+  level: string;
+  code: string;
+  parentCode: string | null;
+  description: string;
+  indicator: string | null;
+  baseline: string | null;
+  annualTarget: number | null;
+  q1Target: number | null;
+  q2Target: number | null;
+  q3Target: number | null;
+  q4Target: number | null;
+  q1Actual: number | null;
+  q2Actual: number | null;
+  q3Actual: number | null;
+  q4Actual: number | null;
+  cumulativeActual: number | null;
+  percentAchievement: number | null;
+  mov: string | null;
+  assumptions: string | null;
+  responsiblePerson: string | null;
+  status: string;
+  notes: string | null;
+}
+
+interface Logframe {
+  id: string;
+  year: number;
+  projectName: string;
+  thematicId: string;
+  thematic: { id: string; name: string };
+  officerId: string;
+  officer: { id: string; name: string };
+  donor: string | null;
+  notes: string | null;
+  fileUrl: string | null;
+  overallProgress: number;
+  status: string;
+  createdAt: string;
+  updatedAt: string;
+  items: LogframeItem[];
+}
 
 export function Goals() {
   const [activeTab, setActiveTab] = useState('Goal List');
-  const tabs = ['Goal List', 'My Goals', 'Goal Library'];
+  const tabs = ['Goal List', 'My Goals', 'Goal Library', 'Program Logframes'];
   const [subTab, setSubTab] = useState<'Goals' | 'OKRs'>('Goals');
   const [statusFilter, setStatusFilter] = useState('All');
+  const [logframes, setLogframes] = useState<Logframe[]>([]);
+
+  useEffect(() => {
+    fetch('http://localhost:3001/api/logframes')
+      .then((res) => res.json())
+      .then((data) => setLogframes(data))
+      .catch((err) => console.error(err));
+  }, []);
 
   const statusFilters = [
     { key: 'All', count: goals.length },
@@ -171,6 +226,79 @@ export function Goals() {
         {activeTab === 'Goal Library' && (
           <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-8 text-center">
             <p className="text-gray-500">Goal library is empty</p>
+          </div>
+        )}
+
+        {activeTab === 'Program Logframes' && (
+          <div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+              <Card>
+                <CardContent className="p-4">
+                  <p className="text-sm text-gray-500">Total Active Logframes</p>
+                  <p className="text-2xl font-bold">{logframes.length}</p>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardContent className="p-4">
+                  <p className="text-sm text-gray-500">Avg Overall Achievement</p>
+                  <p className="text-2xl font-bold">
+                    {(logframes.reduce((sum, lf) => sum + lf.overallProgress, 0) / (logframes.length || 1)).toFixed(1)}%
+                  </p>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardContent className="p-4">
+                  <p className="text-sm text-gray-500">Activities Completed</p>
+                  <p className="text-2xl font-bold">
+                    {logframes.flatMap(lf => lf.items).filter(i => i.status === 'Completed').length}
+                  </p>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardContent className="p-4">
+                  <p className="text-sm text-gray-500">At Risk Items</p>
+                  <p className="text-2xl font-bold">
+                    {logframes.flatMap(lf => lf.items).filter(i => i.status === 'At Risk').length}
+                  </p>
+                </CardContent>
+              </Card>
+            </div>
+
+            <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
+              <table className="w-full">
+                <thead className="bg-gray-50">
+                  <tr className="border-b border-gray-200">
+                    <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600">Officer</th>
+                    <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600">Project</th>
+                    <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600">Thematic</th>
+                    <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600">Year</th>
+                    <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600">Overall %</th>
+                    <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600">Status</th>
+                    <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-100">
+                  {logframes.map(logframe => (
+                    <tr key={logframe.id} className="hover:bg-gray-50">
+                      <td className="px-4 py-3 text-sm text-gray-900">{logframe.officer.name}</td>
+                      <td className="px-4 py-3 text-sm text-gray-600">{logframe.projectName}</td>
+                      <td className="px-4 py-3 text-sm text-gray-600">{logframe.thematic.name}</td>
+                      <td className="px-4 py-3 text-sm text-gray-600">{logframe.year}</td>
+                      <td className="px-4 py-3">
+                        <Progress value={logframe.overallProgress} className="w-32" />
+                        <p className="text-xs text-gray-500 mt-1">{logframe.overallProgress.toFixed(1)}%</p>
+                      </td>
+                      <td className="px-4 py-3">
+                        <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-700">{logframe.status}</span>
+                      </td>
+                      <td className="px-4 py-3">
+                        <Button variant="ghost" size="sm"><Eye className="w-4 h-4 mr-1" /> View</Button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         )}
       </div>

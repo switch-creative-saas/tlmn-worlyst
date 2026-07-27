@@ -79,10 +79,6 @@ export function Recruitment() {
   const [cancelInterviewModalOpen, setCancelInterviewModalOpen] = useState<boolean>(false);
   const [cancellingInterview, setCancellingInterview] = useState<ScheduledInterview | null>(null);
 
-  // View Interview Details Modal state
-  const [viewInterviewModalOpen, setViewInterviewModalOpen] = useState<boolean>(false);
-  const [viewingInterview, setViewingInterview] = useState<ScheduledInterview | null>(null);
-
   const [rejectModalOpen, setRejectModalOpen] = useState<boolean>(false);
   const [rejectingCandidate, setRejectingCandidate] = useState<FullCandidate | null>(null);
 
@@ -516,14 +512,14 @@ export function Recruitment() {
         />
 
         <ViewInterviewDetailsModal
-          interview={viewingInterview}
-          isOpen={viewInterviewModalOpen}
-          onClose={() => setViewInterviewModalOpen(false)}
+          interview={null}
+          isOpen={false}
+          onClose={() => {}}
           onEdit={(int) => handleOpenScheduleWizard(null, int)}
           onCancel={handleOpenCancelInterviewModal}
           onSendReminder={handleSendReminder}
           onOpenDossier={handleOpenDossierByCandidateId}
-          onOpenScorecard={(int) => {
+          onOpenScorecard={() => {
             setActiveTab('Interviews');
           }}
         />

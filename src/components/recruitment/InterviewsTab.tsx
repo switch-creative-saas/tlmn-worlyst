@@ -1,26 +1,21 @@
 import { useState } from 'react';
-import type { ScheduledInterview, InterviewEvaluation, CandidateStage } from '@/types/recruitment';
+import type { ScheduledInterview, InterviewEvaluation } from '@/types/recruitment';
 import { useRecruitmentTheme } from '@/hooks/useRecruitmentTheme';
 import {
   Calendar as CalendarIcon,
-  MapPin,
   Users,
   Award,
   Plus,
   Video,
   Building,
-  Phone,
-  Paperclip,
   ExternalLink,
   Edit,
   Trash2,
   Send,
-  Eye,
   FileText,
   X,
   ArrowRight,
   Search,
-  RotateCcw,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 

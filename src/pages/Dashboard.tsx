@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Bell,
@@ -21,11 +21,12 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { documents } from '@/data/common';
-import { leaveRequests as seedLeaveRequests } from '@/data/leave';
 import { goals as seedGoals } from '@/data/goals';
 import { demoUsers, useAuthStore, type DemoUser } from '@/stores/useAuthStore';
 import { useAttendanceStore } from '@/stores/useAttendanceStore';
 import { useAnnouncementsStore, type AnnouncementRecord, type AnnouncementType, type AnnouncementVisibility } from '@/stores/useAnnouncementsStore';
+import { useLeaveStore } from '@/stores/useLeaveStore';
+import type { LeaveRequest } from '@/types';
 import { cn } from '@/lib/utils';
 
 type DashboardTab = 'employees' | 'departments' | 'leave' | 'attendance' | 'onboarding';
@@ -56,53 +57,54 @@ interface DepartmentRecord {
 const today = new Date();
 const todayKey = today.toISOString().slice(0, 10);
 
-const normalizeLeaveStatus = (status: string): LeaveStatus =>
-  status === 'Pending Approval' ? 'Pending' : (status as LeaveStatus);
+const stationForEmployee = (empId: string): string => {
+  const e = useLeaveStore.getState().getEmployeeById(empId);
+  if (!e) return 'Abuja';
+  const m = e.location.match(/^(.+?)(?:\s+(?:Field|Zonal|National))/);
+  return m ? m[1] : e.location.split(' ')[0];
+};
 
-const initialLeaves: LeaveRecord[] = [
-  ...seedLeaveRequests.map((leave, index) => {
-    const user = demoUsers[index % demoUsers.length];
-    return {
-      id: leave.id,
-      employeeId: user.id,
-      employeeName: leave.employeeName,
-      leaveType: leave.leaveType,
-      fromDate: leave.fromDate,
-      toDate: leave.toDate,
-      status: normalizeLeaveStatus(leave.status),
-      station: user.station,
-      department: user.department,
-      comments: leave.comments,
-      days: leave.days,
-    };
-  }),
-  {
-    id: 'today-001',
-    employeeId: 'u-james',
-    employeeName: 'James Adeyemi',
-    leaveType: 'Annual Leave',
-    fromDate: todayKey,
-    toDate: todayKey,
-    status: 'Approved',
-    station: 'Jos',
-    department: 'Programs',
-    comments: 'Approved one-day leave',
-    days: 1,
-  },
-  {
-    id: 'today-002',
-    employeeId: 'u-chidi',
-    employeeName: 'Chidi Nwachukwu',
-    leaveType: 'Sick Leave',
-    fromDate: todayKey,
-    toDate: todayKey,
-    status: 'Taken',
-    station: 'Enugu',
-    department: 'Programs',
-    comments: 'Medical appointment',
-    days: 1,
-  },
-];
+const deptForEmployee = (empId: string): string => {
+  const e = useLeaveStore.getState().getEmployeeById(empId);
+  return e?.subUnit || 'Operations';
+};
+
+const normStatus = (s: LeaveRequest['status']): LeaveStatus =>
+  s === 'Pending Approval' ? 'Pending' : (s as LeaveStatus);
+
+const buildLeaveRecords = (): LeaveRecord[] => {
+  const state = useLeaveStore.getState();
+  const base = state.leaveRequests.map(lr => ({
+    id: lr.id,
+    employeeId: lr.employeeId,
+    employeeName: lr.employeeName,
+    leaveType: lr.leaveType,
+    fromDate: lr.fromDate,
+    toDate: lr.toDate,
+    status: normStatus(lr.status),
+    station: stationForEmployee(lr.employeeId),
+    department: deptForEmployee(lr.employeeId),
+    comments: lr.comments,
+    days: lr.days,
+  }));
+  const todayOnes: LeaveRecord[] = state.leaveRequests
+    .filter(lr => ['Approved', 'Scheduled', 'Taken'].includes(lr.status) && todayKey >= lr.fromDate && todayKey <= lr.toDate)
+    .slice(0, 2)
+    .map((lr, i) => ({
+      id: `today-inline-${i}`,
+      employeeId: lr.employeeId,
+      employeeName: lr.employeeName,
+      leaveType: lr.leaveType,
+      fromDate: todayKey,
+      toDate: todayKey,
+      status: 'Approved' as const,
+      station: stationForEmployee(lr.employeeId),
+      department: deptForEmployee(lr.employeeId),
+      comments: lr.comments,
+      days: 1,
+    }));
+  return [...base, ...todayOnes];
+};
 
 const initialDepartments: DepartmentRecord[] = [
   'Programs',
@@ -188,9 +190,10 @@ export function Dashboard() {
   const navigate = useNavigate();
   const currentUser = useAuthStore((state) => state.user);
   const [employees, setEmployees] = useState<DemoUser[]>(demoUsers);
-  const [leaves, setLeaves] = useState<LeaveRecord[]>(initialLeaves);
   const [departments, setDepartments] = useState<DepartmentRecord[]>(initialDepartments);
   const [goals, setGoals] = useState(seedGoals);
+  const leaveStoreVersion = useLeaveStore(s => s.version);
+  const currentUserId = useLeaveStore(s => s.currentUserId);
   const attendance = useAttendanceStore((state) => state.records);
   const announcements = useAnnouncementsStore((state) => state.announcements);
   const createAnnouncement = useAnnouncementsStore((state) => state.createAnnouncement);
@@ -220,6 +223,7 @@ export function Dashboard() {
     expiryDate: '',
   });
 
+  const leaves = useMemo<LeaveRecord[]>(() => buildLeaveRecords(), [leaveStoreVersion]);
   const isHr = canManageHr(currentUser.role);
   const todayLeaves = leaves
     .filter((leave) => ['Approved', 'Taken', 'Scheduled'].includes(leave.status) && dateInRange(todayKey, leave.fromDate, leave.toDate))
@@ -243,13 +247,29 @@ export function Dashboard() {
     );
   });
 
-  const leaveBalance = { used: 9, total: 24 };
-  const remaining = leaveBalance.total - leaveBalance.used;
-  const remainingPercent = remaining / leaveBalance.total;
+  const empSummary = useMemo(() => useLeaveStore.getState().getEmployeeSummary(currentUserId), [leaveStoreVersion]);
+  const annualBalance = useMemo(() => {
+    const bals = useLeaveStore.getState().getEmployeeLeaveBalances(currentUserId);
+    const annual = bals.find(b => {
+      const lt = useLeaveStore.getState().getLeaveTypeById(b.leaveTypeId);
+      return lt?.name.includes('Annual') || lt?.name.includes(widgetConfig.leaveBalanceType);
+    }) || bals[0];
+    return annual ? { used: annual.used, total: annual.entitlement, pending: annual.pending } : { used: 0, total: 0, pending: 0 };
+  }, [leaveStoreVersion, widgetConfig.leaveBalanceType]);
+  const leaveBalance = { used: empSummary.used || annualBalance.used, total: annualBalance.total > 0 ? annualBalance.total : empSummary.totalEntitlement };
+  const remaining = Math.max(0, leaveBalance.total - leaveBalance.used - annualBalance.pending);
+  const remainingPercent = leaveBalance.total > 0 ? remaining / leaveBalance.total : 0;
 
   const updateLeave = (id: string, status: LeaveStatus) => {
-    setLeaves((items) => items.map((item) => (item.id === id ? { ...item, status } : item)));
-    toast.success(`Leave ${status.toLowerCase()}`);
+    const store = useLeaveStore.getState();
+    const realId = id.startsWith('today-inline-') ? null : id;
+    if (!realId) { toast.success(`Leave ${status.toLowerCase()}`); return; }
+    let result: { success: boolean; message: string };
+    if (status === 'Approved') result = store.approveRequest(realId);
+    else if (status === 'Rejected') result = store.rejectRequest(realId, `Rejected by ${currentUser.name} from dashboard`);
+    else result = store.cancelRequest(realId);
+    if (result.success) toast.success(`Leave ${status.toLowerCase()}`);
+    else toast.error(result.message);
   };
 
   const resetPassword = (employee: DemoUser) => {
