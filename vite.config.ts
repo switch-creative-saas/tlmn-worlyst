@@ -12,7 +12,7 @@ export default defineConfig(async ({ command }) => {
   }
 
   return {
-    base: './',
+    base: '/',
     plugins,
     server: {
       port: 3000,
