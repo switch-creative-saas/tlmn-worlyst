@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { memo, useCallback, useMemo, useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, LogOut, ShieldAlert } from 'lucide-react';
 import { navForRole } from '@/config/roleNavigation';
@@ -9,24 +9,27 @@ import { useSafeguardingStore } from '@/stores/useSafeguardingStore';
 import { cn } from '@/lib/utils';
 import { motion, AnimatePresence } from 'framer-motion';
 
-export function ModuleSidebar() {
+function ModuleSidebarComponent() {
   const location = useLocation();
   const navigate = useNavigate();
   const { user, logout } = useAuth();
   const unreadSafeguarding = useSafeguardingStore((state) => state.unreadForLead(user?.id ?? ''));
   const safeguardingLeadId = useSafeguardingStore((state) => state.safeguardingLeadId);
-  const navigationGroups = [
-    ...navForRole(user?.role ?? 'Employee (ESS)'),
-    ...(user?.id === safeguardingLeadId
-      ? [
-          {
-            id: 'safeguarding',
-            label: 'Safeguarding',
-            items: [{ label: 'Safeguarding Inbox', route: '/safeguarding/inbox', icon: ShieldAlert }],
-          },
-        ]
-      : []),
-  ];
+  const navigationGroups = useMemo(
+    () => [
+      ...navForRole(user?.role ?? 'Employee (ESS)'),
+      ...(user?.id === safeguardingLeadId
+        ? [
+            {
+              id: 'safeguarding',
+              label: 'Safeguarding',
+              items: [{ label: 'Safeguarding Inbox', route: '/safeguarding/inbox', icon: ShieldAlert }],
+            },
+          ]
+        : []),
+    ],
+    [safeguardingLeadId, user?.id, user?.role]
+  );
   const { sidebarCollapsed, toggleSidebar, mobileNavOpen, setMobileNavOpen } = useAppStore();
   const { organizationName, organizationAcronym, organizationLogo, sidebarStyle } = useBrandingStore(
     (s) => s.settings
@@ -38,16 +41,16 @@ export function ModuleSidebar() {
   });
   const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
 
-  const toggleGroup = (id: string) => {
+  const toggleGroup = useCallback((id: string) => {
     setExpandedGroups((g) => ({ ...g, [id]: !g[id] }));
-  };
+  }, []);
 
-  const handleLogout = async () => {
+  const handleLogout = useCallback(async () => {
     await logout();
     setLogoutConfirmOpen(false);
     setMobileNavOpen(false);
     navigate('/login', { replace: true });
-  };
+  }, [logout, navigate, setMobileNavOpen]);
 
   const sidebarClass = cn(
     'fixed left-0 top-0 z-40 flex h-screen shrink-0 flex-col overflow-x-hidden border-r transition-all duration-300 lg:relative',
@@ -75,7 +78,7 @@ export function ModuleSidebar() {
       <aside className={sidebarClass}>
         <div className="flex h-16 shrink-0 items-center gap-2 border-b border-border/30 px-3">
           {organizationLogo ? (
-            <img src={organizationLogo} alt="" className="h-9 w-9 shrink-0 rounded-lg object-contain" />
+            <img src={organizationLogo} alt="" loading="lazy" decoding="async" className="h-9 w-9 shrink-0 rounded-lg object-contain" />
           ) : (
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-primary text-sm font-bold text-white">
               {organizationAcronym.slice(0, 2)}
@@ -149,7 +152,7 @@ export function ModuleSidebar() {
         <div className="min-w-0 shrink-0 space-y-1 border-t border-border/30 p-2">
           {!sidebarCollapsed && (
             <div className="flex items-center gap-2 rounded-lg px-2 py-2">
-              <img src={user?.avatar} alt="" className="h-8 w-8 shrink-0 rounded-full object-cover" />
+              <img src={user?.avatar} alt="" loading="lazy" decoding="async" className="h-8 w-8 shrink-0 rounded-full object-cover" />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-xs font-medium">{user?.name ?? 'TLMN User'}</p>
                 <p className="truncate text-[10px] text-muted-foreground">
@@ -203,3 +206,5 @@ export function ModuleSidebar() {
     </>
   );
 }
+
+export const ModuleSidebar = memo(ModuleSidebarComponent);

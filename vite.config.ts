@@ -28,5 +28,19 @@ export default defineConfig(async ({ command }) => {
         "@": path.resolve(__dirname, "./src"),
       },
     },
+    build: {
+      rollupOptions: {
+        output: {
+          manualChunks(id: string) {
+            if (!id.includes("node_modules")) return;
+            if (id.includes("framer-motion")) return "vendor-motion";
+            if (id.includes("recharts")) return "vendor-charts";
+            if (id.includes("html5-qrcode") || id.includes("qrcode.react")) return "vendor-qr";
+            if (id.includes("@react-pdf") || id.includes("docx") || id.includes("xlsx")) return "vendor-docs";
+            if (id.includes("@tanstack")) return "vendor-tanstack";
+          },
+        },
+      },
+    },
   };
 });

@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Bell, Search, Menu } from 'lucide-react';
 import { useBrandingStore } from '@/stores/useBrandingStore';
 import { useAppStore } from '@/stores/useAppStore';
@@ -11,7 +12,7 @@ interface TopBarProps {
   actions?: React.ReactNode;
 }
 
-export function TopBar({ title, actions }: TopBarProps) {
+function TopBarComponent({ title, actions }: TopBarProps) {
   const { organizationName, organizationAcronym, organizationLogo } = useBrandingStore(
     (s) => s.settings
   );
@@ -36,7 +37,7 @@ export function TopBar({ title, actions }: TopBarProps) {
       </Button>
       <div className="flex min-w-0 flex-1 items-center gap-3">
         {organizationLogo ? (
-          <img src={organizationLogo} alt="" className="h-8 w-8 shrink-0 rounded-lg object-contain" />
+          <img src={organizationLogo} alt="" loading="lazy" decoding="async" className="h-8 w-8 shrink-0 rounded-lg object-contain" />
         ) : (
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-primary text-xs font-bold text-white">
             {organizationAcronym.slice(0, 2)}
@@ -63,6 +64,8 @@ export function TopBar({ title, actions }: TopBarProps) {
           <img
             src={user?.avatar}
             alt=""
+            loading="lazy"
+            decoding="async"
             className="h-8 w-8 shrink-0 rounded-full object-cover ring-2 ring-brand-primary/20"
           />
           <span className="hidden md:inline text-sm font-medium truncate max-w-[120px]">
@@ -73,3 +76,5 @@ export function TopBar({ title, actions }: TopBarProps) {
     </header>
   );
 }
+
+export const TopBar = memo(TopBarComponent);

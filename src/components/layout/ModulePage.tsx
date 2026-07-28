@@ -43,8 +43,8 @@ export function ModulePage({
       )}
       <PageTransition
         className={cn(
-          'min-w-0 flex-1 overflow-hidden',
-          !noPadding && 'w-full max-w-full px-4 py-4 md:px-6 md:py-6',
+          'mx-auto min-w-0 flex-1 overflow-hidden',
+          !noPadding && 'w-full max-w-[1920px] px-3 py-3 sm:px-4 sm:py-4 md:px-6 md:py-6 xl:px-8',
           className
         )}
       >
